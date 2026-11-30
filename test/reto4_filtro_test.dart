@@ -116,7 +116,10 @@ void main() {
 
     expect(find.text('Sueldo de prácticas'), findsNothing);
     expect(find.text('Pensión universitaria'), findsOneWidget);
-    // El saldo total de la tarjeta no cambia al filtrar.
+    // El saldo total de la tarjeta no cambia al filtrar. ensureVisible bajó
+    // la lista; se vuelve arriba para que la tarjeta de saldo se construya.
+    await tester.drag(find.byType(ListView), const Offset(0, 1000));
+    await tester.pumpAndSettle();
     expect(find.text('S/ 1,274.60'), findsOneWidget);
 
     await tester.ensureVisible(segment('Todos'));
