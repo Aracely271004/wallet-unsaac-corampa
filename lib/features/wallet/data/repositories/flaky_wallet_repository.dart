@@ -1,11 +1,13 @@
 import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
 
 /// Repositorio de demostración que falla a propósito (Reto 3).
 ///
-/// Las primeras [failures] llamadas lanzan una excepción y las siguientes
-/// devuelven los datos de demostración. Sirve para las pruebas de reintento y
+/// Las primeras [failures] llamadas a [loadSummary] lanzan una excepción y las
+/// siguientes devuelven los datos de demostración. Las operaciones de alta,
+/// baja y limpieza se delegan sin fallar (Sesión 2). Sirve para las pruebas de reintento y
 /// para capturar las evidencias de carga, error y recuperación:
 ///
 /// ```bash
@@ -38,4 +40,15 @@ class FlakyWalletRepository implements WalletRepository {
     }
     return _delegate.loadSummary();
   }
+
+  @override
+  Future<WalletSummary> addMovement(Movement movement) =>
+      _delegate.addMovement(movement);
+
+  @override
+  Future<WalletSummary> removeMovement(String movementId) =>
+      _delegate.removeMovement(movementId);
+
+  @override
+  Future<WalletSummary> clearMovements() => _delegate.clearMovements();
 }
