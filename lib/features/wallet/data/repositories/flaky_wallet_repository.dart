@@ -50,5 +50,9 @@ class FlakyWalletRepository implements WalletRepository {
       _delegate.removeMovement(movementId);
 
   @override
+  Future<WalletSummary> updateMovement(Movement movement) =>
+      _delegate.updateMovement(movement);
+
+  @override
   Future<WalletSummary> clearMovements() => _delegate.clearMovements();
 }

@@ -7,19 +7,21 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 /// Reto 2: [hideAmount] enmascara el importe. El título, la categoría y la
 /// fecha siguen visibles porque no revelan cuánto dinero hay.
 ///
-/// Sesión 2: [onDelete] no sabe nada del bloc. La pantalla decide qué evento
-/// enviar; el tile solo avisa que el usuario pulsó «Eliminar».
+/// Sesión 2: [onDelete] y [onEdit] (Reto 1) no saben nada del bloc. La
+/// pantalla decide qué evento enviar; el tile solo avisa qué pulsó el usuario.
 class MovementTile extends StatelessWidget {
   const MovementTile({
     super.key,
     required this.movement,
     this.hideAmount = false,
     this.onDelete,
+    this.onEdit,
   });
 
   final Movement movement;
   final bool hideAmount;
   final VoidCallback? onDelete;
+  final VoidCallback? onEdit;
 
   static const String mask = '••••';
 
@@ -69,6 +71,13 @@ class MovementTile extends StatelessWidget {
               semanticsLabel: hideAmount ? 'Importe oculto' : null,
               style: TextStyle(color: accent, fontWeight: FontWeight.w600),
             ),
+            if (onEdit != null)
+              IconButton(
+                tooltip: 'Editar movimiento',
+                onPressed: onEdit,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.edit_outlined, size: 20),
+              ),
             if (onDelete != null)
               IconButton(
                 tooltip: 'Eliminar movimiento',

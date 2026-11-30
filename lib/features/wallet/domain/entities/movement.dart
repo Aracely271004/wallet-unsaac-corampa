@@ -32,6 +32,26 @@ class Movement extends Equatable {
 
   double get signedAmount => isIncome ? amount : -amount;
 
+  /// Reto 1: copia con cambios. No recibe `id` a propósito: si el
+  /// identificador cambiara, el movimiento se convertiría en otro y la
+  /// edición o eliminación posterior fallaría.
+  Movement copyWith({
+    String? title,
+    String? category,
+    double? amount,
+    MovementType? type,
+    DateTime? date,
+  }) {
+    return Movement(
+      id: id,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      amount: amount ?? this.amount,
+      type: type ?? this.type,
+      date: date ?? this.date,
+    );
+  }
+
   @override
   List<Object?> get props => [id, title, category, amount, type, date];
 }

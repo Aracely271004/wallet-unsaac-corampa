@@ -16,6 +16,7 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     on<MovementsStarted>(_onStarted);
     on<MovementAdded>(_onAdded);
     on<MovementRemoved>(_onRemoved);
+    on<MovementUpdated>(_onUpdated);
     on<MovementsCleared>(_onCleared);
   }
 
@@ -29,6 +30,8 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
   static const String removeFailureMessage =
       'No se pudo eliminar el movimiento.';
   static const String clearFailureMessage = 'No se pudo vaciar el historial.';
+  static const String updateFailureMessage =
+      'No se pudo actualizar el movimiento.';
 
   Future<void> _onStarted(
     MovementsStarted event,
@@ -52,6 +55,19 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
       emit,
       removeFailureMessage,
       () => _repository.removeMovement(event.movementId),
+    );
+  }
+
+  /// Reto 1: igual que el alta y la baja, no emite `MovementsLoading`; la
+  /// lista sigue visible y el saldo se recalcula en el dominio.
+  Future<void> _onUpdated(
+    MovementUpdated event,
+    Emitter<MovementsState> emit,
+  ) {
+    return _execute(
+      emit,
+      updateFailureMessage,
+      () => _repository.updateMovement(event.movement),
     );
   }
 
