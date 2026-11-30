@@ -18,6 +18,7 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     on<MovementRemoved>(_onRemoved);
     on<MovementUpdated>(_onUpdated);
     on<MovementsCleared>(_onCleared);
+    on<MovementsFilterChanged>(_onFilterChanged);
   }
 
   final WalletRepository _repository;
@@ -84,6 +85,17 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     return _execute(emit, clearFailureMessage, _repository.clearMovements);
   }
 
+  /// Reto 4: cambiar el filtro no consulta el repositorio; es una copia del
+  /// estado actual. Si todavía no hay resumen, el evento se ignora.
+  void _onFilterChanged(
+    MovementsFilterChanged event,
+    Emitter<MovementsState> emit,
+  ) {
+    final current = state;
+    if (current is! MovementsReady) return;
+    emit(current.copyWith(filter: event.filter));
+  }
+
   /// Patrón común de las cuatro operaciones: ejecutar, emitir el resumen o
   /// emitir un estado de error. La interfaz nunca ve la excepción original:
   /// ve un mensaje que puede mostrar.
@@ -102,6 +114,7 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
       if (emit.isDone) return;
       // Reto 2: se parte del estado actual (leído después del await) para
       // conservar lo que no es el resumen y apagar el indicador de guardado.
+      // Reto 4: así también se conserva el filtro al agregar o eliminar.
       final current = state;
       emit(
         current is MovementsReady

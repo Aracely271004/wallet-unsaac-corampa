@@ -1,5 +1,9 @@
 import 'package:equatable/equatable.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_filter.dart';
+
+export 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_filter.dart';
 
 /// Estados que el [MovementsBloc] puede emitir.
 ///
@@ -26,7 +30,11 @@ final class MovementsLoading extends MovementsState {
 
 /// El resumen está disponible para pintarse.
 final class MovementsReady extends MovementsState {
-  const MovementsReady(this.summary, {this.isSaving = false});
+  const MovementsReady(
+    this.summary, {
+    this.isSaving = false,
+    this.filter = MovementFilter.all,
+  });
 
   final WalletSummary summary;
 
@@ -34,16 +42,29 @@ final class MovementsReady extends MovementsState {
   /// muestra un indicador de guardado dentro del mismo estado.
   final bool isSaving;
 
+  /// Reto 4: filtro elegido por el usuario. No cambia el resumen ni el saldo.
+  final MovementFilter filter;
+
+  /// Reto 4: movimientos que la lista debe mostrar con el [filter] actual.
+  List<Movement> get visibleMovements => List<Movement>.unmodifiable(
+    summary.movements.where(filter.matches),
+  );
+
   /// Reto 2: copia inmutable con cambios. Nunca se modifica el estado actual.
-  MovementsReady copyWith({WalletSummary? summary, bool? isSaving}) {
+  MovementsReady copyWith({
+    WalletSummary? summary,
+    bool? isSaving,
+    MovementFilter? filter,
+  }) {
     return MovementsReady(
       summary ?? this.summary,
       isSaving: isSaving ?? this.isSaving,
+      filter: filter ?? this.filter,
     );
   }
 
   @override
-  List<Object?> get props => [summary, isSaving];
+  List<Object?> get props => [summary, isSaving, filter];
 }
 
 /// La última operación falló; [message] es apto para mostrarse al usuario.

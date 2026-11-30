@@ -118,10 +118,20 @@ class WalletHomePage extends StatelessWidget {
             );
         },
         child: BlocBuilder<MovementsBloc, MovementsState>(
-          // Reto 3: un fallo de alta o baja no reemplaza la lista por la vista
-          // de error; el SnackBar lo comunica.
-          buildWhen: (previous, current) =>
-              !(previous is MovementsReady && current is MovementsFailure),
+          buildWhen: (previous, current) {
+            // Reto 3: un fallo de alta o baja no reemplaza la lista por la
+            // vista de error; el SnackBar lo comunica.
+            if (previous is MovementsReady && current is MovementsFailure) {
+              return false;
+            }
+            // Reto 4: si solo cambió el filtro, el BlocSelector de la lista
+            // se encarga y la tarjeta de saldo no se reconstruye.
+            if (previous is MovementsReady && current is MovementsReady) {
+              return previous.summary != current.summary ||
+                  previous.isSaving != current.isSaving;
+            }
+            return true;
+          },
           builder: (context, state) {
             return switch (state) {
               MovementsInitial() || MovementsLoading() => const Center(
@@ -296,21 +306,22 @@ class _MovementsView extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 4),
-        if (summary.isEmpty)
-          const _EmptyMovements()
-        else
-          for (final movement in summary.movements) ...[
-            MovementTile(
-              movement: movement,
-              hideAmount: hidden,
-              onDelete: () => context.read<MovementsBloc>().add(
-                MovementRemoved(movement.id),
-              ),
-              onEdit: () => _editMovement(context, movement),
-            ),
-            const SizedBox(height: 10),
-          ],
+        const SizedBox(height: 8),
+        // Reto 4: solo esta parte se reconstruye al cambiar el filtro. Se
+        // selecciona el estado Ready sin `isSaving`, así el indicador de
+        // guardado tampoco reconstruye la lista.
+        BlocSelector<MovementsBloc, MovementsState, MovementsReady?>(
+          selector: (state) =>
+              state is MovementsReady ? state.copyWith(isSaving: false) : null,
+          builder: (context, ready) {
+            if (ready == null) return const SizedBox.shrink();
+            return _FilteredMovements(
+              ready: ready,
+              hidden: hidden,
+              onEdit: (movement) => _editMovement(context, movement),
+            );
+          },
+        ),
         const SizedBox(height: 12),
         FirebaseStatusCard(status: firebaseStatus),
         const SizedBox(height: 16),
@@ -368,6 +379,73 @@ class _ErrorView extends StatelessWidget {
   }
 }
 
+/// Reto 4: selector de filtro y lista de movimientos visibles.
+class _FilteredMovements extends StatelessWidget {
+  const _FilteredMovements({
+    required this.ready,
+    required this.hidden,
+    required this.onEdit,
+  });
+
+  final MovementsReady ready;
+  final bool hidden;
+  final ValueChanged<Movement> onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final visible = ready.visibleMovements;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SegmentedButton<MovementFilter>(
+          // Ocupa todo el ancho y reparte los tres segmentos por igual.
+          expandedInsets: EdgeInsets.zero,
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(
+              value: MovementFilter.all,
+              label: Text('Todos'),
+              tooltip: 'Mostrar todos los movimientos',
+            ),
+            ButtonSegment(
+              value: MovementFilter.income,
+              label: Text('Ingresos'),
+              tooltip: 'Mostrar solo ingresos',
+            ),
+            ButtonSegment(
+              value: MovementFilter.expense,
+              label: Text('Egresos'),
+              tooltip: 'Mostrar solo egresos',
+            ),
+          ],
+          selected: {ready.filter},
+          onSelectionChanged: (selection) => context.read<MovementsBloc>().add(
+            MovementsFilterChanged(selection.first),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (ready.summary.isEmpty)
+          const _EmptyMovements()
+        else if (visible.isEmpty)
+          const _EmptyMovements(message: 'No hay movimientos de este tipo.')
+        else
+          for (final movement in visible) ...[
+            MovementTile(
+              movement: movement,
+              hideAmount: hidden,
+              onDelete: () => context.read<MovementsBloc>().add(
+                MovementRemoved(movement.id),
+              ),
+              onEdit: () => onEdit(movement),
+            ),
+            const SizedBox(height: 10),
+          ],
+      ],
+    );
+  }
+}
+
 /// Reto 2: barra lineal y texto «Guardando…» mientras `isSaving` es `true`.
 class _SavingIndicator extends StatelessWidget {
   const _SavingIndicator();
@@ -401,7 +479,11 @@ class _SavingIndicator extends StatelessWidget {
 }
 
 class _EmptyMovements extends StatelessWidget {
-  const _EmptyMovements();
+  const _EmptyMovements({
+    this.message = 'Todavía no registraste movimientos.',
+  });
+
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -416,7 +498,7 @@ class _EmptyMovements extends StatelessWidget {
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: 12),
-            const Text('Todavía no registraste movimientos.'),
+            Text(message, textAlign: TextAlign.center),
           ],
         ),
       ),
