@@ -45,11 +45,12 @@ app.*.map.json
 /android/app/release
 
 # Secretos y credenciales de Firebase / Android
-android/app/google-services.json
+**/google-services.json
 ios/Runner/GoogleService-Info.plist
-android/key.properties
+**/key.properties
 *.jks
 *.keystore
+**/serviceAccountKey.json
 
 # Nota: lib/firebase_options.dart NO se ignora porque el curso parte de una
 # plantilla con marcadores de posición. En un proyecto real, evalúa si tus
