@@ -21,7 +21,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | _Anotar la versión usada_ (el curso verificó Flutter 3.41.1 · Dart 3.11.0) |
 | `flutter analyze` | _Anotar: «No issues found!»_ |
-| `flutter test` | _Anotar: «+N: All tests passed!»_ (se esperan unas 79 pruebas) |
+| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 78 pruebas) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller): la Sesión 1 terminó con
@@ -231,7 +231,7 @@ Decisiones del flujo:
 | `test/reto3_error_visible_test.dart` | 5 | Vuelta a la lista tras un fallo; SnackBar único, lista visible y «Reintentar» que relee el repositorio. |
 | `test/reto4_filtro_test.dart` | 6 | Filtros de ingresos, egresos y «todos» con saldo intacto; filtro conservado al agregar; pantalla filtrada. |
 | `test/balance_widget_test.dart` | 2 | Carga y vista de error con reintento usando `MovementsBloc`. |
-| `test/theme_cubit_test.dart`, `test/theme_preferences_test.dart`, `test/seed_color*_test.dart`, `test/privacy*_test.dart` | 30 | Retos de la Sesión 1 (tema persistente, saldo privado, color semilla). |
+| `test/theme_cubit_test.dart`, `test/theme_preferences_test.dart`, `test/seed_color*_test.dart`, `test/privacy*_test.dart` | 28 | Retos de la Sesión 1 (tema persistente, saldo privado, color semilla). |
 | `test/wallet_summary_test.dart`, `test/money_format_test.dart`, `test/widget_test.dart` | 7 | Proyecto base de la Sesión 1. |
 
 ## Errores frecuentes
