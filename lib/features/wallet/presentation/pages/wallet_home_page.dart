@@ -188,7 +188,8 @@ class WalletHomePage extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!context.mounted) return;
+    if (confirmed != true) return;
     context.read<MovementsBloc>().add(const MovementsCleared());
   }
 }
@@ -231,7 +232,8 @@ class _MovementsView extends StatelessWidget {
   /// la intención. La pantalla no calcula el saldo: lo hace el dominio.
   Future<void> _editMovement(BuildContext context, Movement movement) async {
     final edited = await EditMovementDialog.show(context, movement);
-    if (edited == null || edited == movement || !context.mounted) return;
+    if (!context.mounted) return;
+    if (edited == null || edited == movement) return;
     context.read<MovementsBloc>().add(MovementUpdated(edited));
   }
 

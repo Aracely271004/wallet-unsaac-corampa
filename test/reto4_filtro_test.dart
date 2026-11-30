@@ -109,6 +109,8 @@ void main() {
 
     expect(find.text('Sueldo de prácticas'), findsOneWidget);
 
+    await tester.ensureVisible(segment('Egresos'));
+    await tester.pumpAndSettle();
     await tester.tap(segment('Egresos'));
     await tester.pumpAndSettle();
 
@@ -117,6 +119,8 @@ void main() {
     // El saldo total de la tarjeta no cambia al filtrar.
     expect(find.text('S/ 1,274.60'), findsOneWidget);
 
+    await tester.ensureVisible(segment('Todos'));
+    await tester.pumpAndSettle();
     await tester.tap(segment('Todos'));
     await tester.pumpAndSettle();
     expect(find.text('Sueldo de prácticas'), findsOneWidget);

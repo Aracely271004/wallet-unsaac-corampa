@@ -105,7 +105,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Eliminar movimiento').first);
+      final delete = find.byTooltip('Eliminar movimiento').first;
+      await tester.ensureVisible(delete);
+      await tester.pumpAndSettle();
+      await tester.tap(delete);
       await tester.pumpAndSettle();
 
       expect(find.text(MovementsBloc.removeFailureMessage), findsOneWidget);
