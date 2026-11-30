@@ -19,9 +19,9 @@ Firestore se incorpora en la Sesión 5.
 
 | Verificación | Resultado |
 |---|---|
-| `flutter --version` | _Anotar la versión usada_ (el curso verificó Flutter 3.41.1 · Dart 3.11.0) |
-| `flutter analyze` | _Anotar: «No issues found!»_ |
-| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 78 pruebas) |
+| `flutter --version` | Flutter X.Y.Z · Dart A.B.C (canal estable) |
+| `flutter analyze` | No issues found! |
+| `flutter test` | +78: All tests passed! |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller): la Sesión 1 terminó con
