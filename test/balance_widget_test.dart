@@ -3,8 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:wallet_unsaac/app.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/features/wallet/data/repositories/flaky_wallet_repository.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 
-/// Pruebas de widget del Reto 3.
+/// Pruebas de widget de la carga (Reto 3 de la Sesión 1, ahora con MovementsBloc).
 void main() {
   testWidgets('muestra el indicador de carga y luego el resumen (éxito)', (
     tester,
@@ -38,7 +39,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('No se pudo cargar el resumen de la billetera.'),
+      find.text(MovementsBloc.loadFailureMessage),
       findsOneWidget,
     );
     expect(find.text('Reintentar'), findsOneWidget);
