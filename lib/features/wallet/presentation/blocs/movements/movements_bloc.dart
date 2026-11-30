@@ -42,7 +42,13 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     await _execute(emit, loadFailureMessage, _repository.loadSummary);
   }
 
+  /// Reto 2: si la lista ya está visible, primero se emite una copia con
+  /// `isSaving: true` para que el usuario vea que el botón respondió.
   Future<void> _onAdded(MovementAdded event, Emitter<MovementsState> emit) {
+    final current = state;
+    if (current is MovementsReady) {
+      emit(current.copyWith(isSaving: true));
+    }
     return _execute(
       emit,
       addFailureMessage,
@@ -94,7 +100,14 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     try {
       final summary = await operation();
       if (emit.isDone) return;
-      emit(MovementsReady(summary));
+      // Reto 2: se parte del estado actual (leído después del await) para
+      // conservar lo que no es el resumen y apagar el indicador de guardado.
+      final current = state;
+      emit(
+        current is MovementsReady
+            ? current.copyWith(summary: summary, isSaving: false)
+            : MovementsReady(summary),
+      );
     } on Exception {
       if (emit.isDone) return;
       emit(MovementsFailure(failureMessage));

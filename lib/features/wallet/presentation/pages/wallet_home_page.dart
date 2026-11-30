@@ -109,10 +109,11 @@ class WalletHomePage extends StatelessWidget {
             ),
             // Reto 2 (Sesión 1): la bandera de privacidad viene del
             // PrivacyCubit.
-            MovementsReady(:final summary) =>
+            MovementsReady(:final summary, :final isSaving) =>
               BlocBuilder<PrivacyCubit, PrivacyState>(
                 builder: (context, privacy) => _MovementsView(
                   summary: summary,
+                  isSaving: isSaving,
                   hidden: privacy.hidden,
                   firebaseStatus: firebaseStatus,
                   onToggleVisibility: () =>
@@ -157,12 +158,16 @@ class WalletHomePage extends StatelessWidget {
 class _MovementsView extends StatelessWidget {
   const _MovementsView({
     required this.summary,
+    required this.isSaving,
     required this.hidden,
     required this.firebaseStatus,
     required this.onToggleVisibility,
   });
 
   final WalletSummary summary;
+
+  /// Reto 2: hay un alta en curso.
+  final bool isSaving;
   final bool hidden;
   final FirebaseStatus firebaseStatus;
   final VoidCallback onToggleVisibility;
@@ -220,8 +225,11 @@ class _MovementsView extends StatelessWidget {
           children: [
             Expanded(
               child: FilledButton.tonalIcon(
-                onPressed: () =>
-                    _addDemoMovement(context, MovementType.income),
+                // Reto 2: deshabilitado mientras se guarda, así un doble
+                // toque no registra dos movimientos.
+                onPressed: isSaving
+                    ? null
+                    : () => _addDemoMovement(context, MovementType.income),
                 icon: const Icon(Icons.add_rounded),
                 label: const Text('Ingreso'),
               ),
@@ -229,14 +237,17 @@ class _MovementsView extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () =>
-                    _addDemoMovement(context, MovementType.expense),
+                onPressed: isSaving
+                    ? null
+                    : () => _addDemoMovement(context, MovementType.expense),
                 icon: const Icon(Icons.remove_rounded),
                 label: const Text('Egreso'),
               ),
             ),
           ],
         ),
+        // Reto 2: indicador dentro del estado Ready; la lista no desaparece.
+        if (isSaving) const _SavingIndicator(),
         const SizedBox(height: 28),
         Row(
           children: [
@@ -322,6 +333,38 @@ class _ErrorView extends StatelessWidget {
               label: const Text('Reintentar'),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reto 2: barra lineal y texto «Guardando…» mientras `isSaving` es `true`.
+class _SavingIndicator extends StatelessWidget {
+  const _SavingIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Semantics(
+        liveRegion: true,
+        label: 'Guardando movimiento',
+        child: ExcludeSemantics(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const LinearProgressIndicator(),
+              const SizedBox(height: 6),
+              Text(
+                'Guardando…',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
