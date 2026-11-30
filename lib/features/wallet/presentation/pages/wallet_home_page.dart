@@ -94,34 +94,63 @@ class WalletHomePage extends StatelessWidget {
           const SizedBox(width: 4),
         ],
       ),
-      body: BlocBuilder<MovementsBloc, MovementsState>(
-        builder: (context, state) {
-          return switch (state) {
-            MovementsInitial() || MovementsLoading() => const Center(
-              child: CircularProgressIndicator(
-                semanticsLabel: 'Cargando el resumen de la billetera',
-              ),
-            ),
-            MovementsFailure(:final message) => _ErrorView(
-              message: message,
-              onRetry: () =>
-                  context.read<MovementsBloc>().add(const MovementsStarted()),
-            ),
-            // Reto 2 (Sesión 1): la bandera de privacidad viene del
-            // PrivacyCubit.
-            MovementsReady(:final summary, :final isSaving) =>
-              BlocBuilder<PrivacyCubit, PrivacyState>(
-                builder: (context, privacy) => _MovementsView(
-                  summary: summary,
-                  isSaving: isSaving,
-                  hidden: privacy.hidden,
-                  firebaseStatus: firebaseStatus,
-                  onToggleVisibility: () =>
-                      context.read<PrivacyCubit>().toggle(),
+      body: BlocListener<MovementsBloc, MovementsState>(
+        // Reto 3: solo fallos nuevos. El fallo de la carga inicial ya tiene su
+        // vista de error con «Reintentar», por eso no repite el mensaje.
+        listenWhen: (previous, current) =>
+            current is MovementsFailure &&
+            previous != current &&
+            previous is! MovementsLoading,
+        listener: (context, state) {
+          if (state is! MovementsFailure) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: Text(state.message),
+                action: SnackBarAction(
+                  label: 'Reintentar',
+                  onPressed: () => context.read<MovementsBloc>().add(
+                    const MovementsStarted(),
+                  ),
                 ),
               ),
-          };
+            );
         },
+        child: BlocBuilder<MovementsBloc, MovementsState>(
+          // Reto 3: un fallo de alta o baja no reemplaza la lista por la vista
+          // de error; el SnackBar lo comunica.
+          buildWhen: (previous, current) =>
+              !(previous is MovementsReady && current is MovementsFailure),
+          builder: (context, state) {
+            return switch (state) {
+              MovementsInitial() || MovementsLoading() => const Center(
+                child: CircularProgressIndicator(
+                  semanticsLabel: 'Cargando el resumen de la billetera',
+                ),
+              ),
+              MovementsFailure(:final message) => _ErrorView(
+                message: message,
+                onRetry: () => context.read<MovementsBloc>().add(
+                  const MovementsStarted(),
+                ),
+              ),
+              // Reto 2 (Sesión 1): la bandera de privacidad viene del
+              // PrivacyCubit.
+              MovementsReady(:final summary, :final isSaving) =>
+                BlocBuilder<PrivacyCubit, PrivacyState>(
+                  builder: (context, privacy) => _MovementsView(
+                    summary: summary,
+                    isSaving: isSaving,
+                    hidden: privacy.hidden,
+                    firebaseStatus: firebaseStatus,
+                    onToggleVisibility: () =>
+                        context.read<PrivacyCubit>().toggle(),
+                  ),
+                ),
+            };
+          },
+        ),
       ),
     );
   }

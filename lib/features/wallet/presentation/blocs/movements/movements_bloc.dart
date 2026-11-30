@@ -110,7 +110,15 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
       );
     } on Exception {
       if (emit.isDone) return;
+      final current = state;
       emit(MovementsFailure(failureMessage));
+      // Reto 3: si la lista ya estaba visible (alta, baja, edición o
+      // limpieza), se vuelve a ella. El `BlocListener` de la pantalla ya
+      // recibió el fallo y muestra el SnackBar; el estado regresa a Ready para
+      // que la lista no se pierda y el indicador de guardado se apague.
+      if (current is MovementsReady) {
+        emit(current.copyWith(isSaving: false));
+      }
     }
   }
 }

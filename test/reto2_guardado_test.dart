@@ -70,13 +70,16 @@ void main() {
     );
 
     blocTest<MovementsBloc, MovementsState>(
-      'si el alta falla, emite el error después del indicador',
+      // Reto 3 cambió el diseño de forma consciente: tras el error se vuelve
+      // a la lista con `isSaving: false`.
+      'si el alta falla, emite el error y vuelve a la lista sin indicador',
       build: () => MovementsBloc(repository: FailingRepository()),
       seed: () => MovementsReady(summaryOf(seed)),
       act: (bloc) => bloc.add(MovementAdded(newMovement)),
       expect: () => [
         MovementsReady(summaryOf(seed), isSaving: true),
         const MovementsFailure(MovementsBloc.addFailureMessage),
+        MovementsReady(summaryOf(seed)),
       ],
     );
   });
