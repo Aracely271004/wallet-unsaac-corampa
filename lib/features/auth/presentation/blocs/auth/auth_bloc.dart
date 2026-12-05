@@ -15,6 +15,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthLoginRequested>(_onLogin);
     on<AuthRegisterRequested>(_onRegister);
     on<AuthLogoutRequested>(_onLogout);
+    on<AuthPasswordResetRequested>(_onPasswordReset);
   }
 
   final AuthRepository _repository;
@@ -96,6 +97,29 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       _restoreAfterLogoutFailure(emit, previous, error.message);
     } on Exception {
       _restoreAfterLogoutFailure(emit, previous, AuthMessages.unknown);
+    }
+  }
+
+  /// Reto 1: solo tiene sentido sin sesión (desde el login). El resultado se
+  /// informa con un mensaje genérico en `AuthUnauthenticated`; el AuthGate lo
+  /// muestra en un SnackBar. `AuthLoading` antes del resultado hace que dos
+  /// pedidos seguidos muestren el mensaje dos veces.
+  Future<void> _onPasswordReset(
+    AuthPasswordResetRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state is AuthLoading || state is AuthAuthenticated) return;
+    emit(const AuthLoading());
+    try {
+      await _repository.sendPasswordResetEmail(event.email);
+      if (emit.isDone) return;
+      emit(const AuthUnauthenticated(message: AuthMessages.passwordResetSent));
+    } on AuthException catch (error) {
+      if (emit.isDone) return;
+      emit(AuthUnauthenticated(message: error.message));
+    } on Exception {
+      if (emit.isDone) return;
+      emit(const AuthUnauthenticated(message: AuthMessages.unknown));
     }
   }
 

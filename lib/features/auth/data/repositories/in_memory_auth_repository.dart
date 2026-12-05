@@ -91,6 +91,13 @@ class InMemoryAuthRepository implements AuthRepository {
     _changes.add(null);
   }
 
+  /// Reto 1: en modo local no se envía ningún correo; solo se simula la red.
+  /// Responde igual exista o no la cuenta.
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    await _simulateNetwork();
+  }
+
   String _normalize(String email) => email.trim().toLowerCase();
 
   Future<void> _simulateNetwork() async {

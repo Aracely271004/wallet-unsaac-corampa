@@ -20,4 +20,10 @@ abstract interface class AuthRepository {
 
   /// Cierra la sesión actual.
   Future<void> signOut();
+
+  /// Reto 1: envía el correo de recuperación de contraseña.
+  ///
+  /// Si el correo no tiene cuenta, la operación termina sin error: así la app
+  /// no revela qué correos están registrados.
+  Future<void> sendPasswordResetEmail(String email);
 }

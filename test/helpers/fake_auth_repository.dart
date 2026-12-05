@@ -31,6 +31,10 @@ class FakeAuthRepository implements AuthRepository {
 
   int signOutCalls = 0;
 
+  /// Reto 1: correos para los que se pidió recuperación, y error opcional.
+  final List<String> resetEmails = <String>[];
+  AuthException? resetError;
+
   @override
   AuthUser? get currentUser => user;
 
@@ -72,6 +76,12 @@ class FakeAuthRepository implements AuthRepository {
     signOutCalls++;
     if (signOutError != null) throw signOutError!;
     user = null;
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    resetEmails.add(email);
+    if (resetError != null) throw resetError!;
   }
 }
 

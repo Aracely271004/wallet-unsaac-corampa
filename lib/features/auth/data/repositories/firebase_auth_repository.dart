@@ -54,6 +54,18 @@ class FirebaseAuthRepository implements AuthRepository {
     }
   }
 
+  @override
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on fb.FirebaseAuthException catch (error) {
+      // Reto 1: una cuenta inexistente se trata como éxito para no revelar
+      // si el correo está registrado (OWASP).
+      if (error.code == 'user-not-found') return;
+      throw mapFirebaseAuthException(error);
+    }
+  }
+
   Future<AuthUser> _authenticate(
     Future<fb.UserCredential> Function() action,
   ) async {

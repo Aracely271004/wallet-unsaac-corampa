@@ -8,6 +8,7 @@ import 'package:wallet_unsaac/features/auth/presentation/pages/register_page.dar
 import 'package:wallet_unsaac/features/auth/presentation/utils/auth_validators.dart';
 import 'package:wallet_unsaac/features/auth/presentation/widgets/auth_form_field.dart';
 import 'package:wallet_unsaac/features/auth/presentation/widgets/auth_scaffold.dart';
+import 'package:wallet_unsaac/features/auth/presentation/widgets/password_reset_dialog.dart';
 
 /// Pantalla de inicio de sesión.
 ///
@@ -48,6 +49,15 @@ class _LoginPageState extends State<LoginPage> {
     await Navigator.of(
       context,
     ).push<void>(MaterialPageRoute<void>(builder: (_) => const RegisterPage()));
+  }
+
+  /// Reto 1: pide el correo (precargado con el del formulario) y envía la
+  /// intención. La pantalla no sabe si la cuenta existe.
+  Future<void> _forgotPassword() async {
+    final email = await PasswordResetDialog.show(context, _email.text.trim());
+    if (!mounted) return;
+    if (email == null) return;
+    context.read<AuthBloc>().add(AuthPasswordResetRequested(email: email));
   }
 
   @override
@@ -111,8 +121,16 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
             ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                key: const Key('login_forgot'),
+                onPressed: _forgotPassword,
+                child: const Text('¿Olvidaste tu contraseña?'),
+              ),
+            ),
             if (widget.showDemoHint) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 4),
               _DemoHint(scheme: scheme),
             ],
             const SizedBox(height: 20),
