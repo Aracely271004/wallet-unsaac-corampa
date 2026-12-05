@@ -42,6 +42,11 @@ abstract final class AuthMessages {
       'No se pudo conectar. Revisa tu conexión a Internet.';
   static const String unknown = 'Ocurrió un error inesperado. Inténtalo de nuevo.';
 
+  /// Reto 3: la sesión terminó sin que el usuario la cerrara (token vencido,
+  /// cuenta deshabilitada o contraseña cambiada en otro dispositivo).
+  static const String sessionExpired =
+      'Tu sesión expiró. Vuelve a iniciar sesión para continuar.';
+
   /// Reto 2: mensajes del perfil.
   static const String displayNameUpdated = 'Nombre actualizado.';
   static const String emptyDisplayName =

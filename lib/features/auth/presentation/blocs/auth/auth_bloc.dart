@@ -9,6 +9,13 @@ import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.d
 ///
 /// Escucha el stream del repositorio para reflejar la sesión persistida y
 /// traduce las operaciones de acceso a estados que la interfaz puede mostrar.
+///
+/// Reto 3: la app no guarda el token. El SDK de Firebase lo conserva en el
+/// almacenamiento de la plataforma, lo renueva y lo invalida; si la app
+/// guardara una copia (por ejemplo, en `SharedPreferences`, que no está
+/// cifrado) tendría dos fuentes de verdad, podría seguir usando un token
+/// revocado y expondría una credencial. La app solo observa
+/// `authStateChanges`.
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc({required this._repository}) : super(const AuthInitial()) {
     on<AuthStarted>(_onStarted);
@@ -156,8 +163,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
+  /// Reto 3: distingue «cerró sesión» de «sesión expirada».
+  ///
+  /// - Cierre voluntario: `_onLogout` emite `AuthLoading` antes de llamar al
+  ///   repositorio, así que cuando el stream entrega `null` el estado ya no es
+  ///   `AuthAuthenticated` y no hay mensaje.
+  /// - Expiración: el stream entrega `null` mientras el estado sigue siendo
+  ///   `AuthAuthenticated` (nadie pidió cerrar): se informa con un mensaje.
   AuthState _stateForUser(AuthUser? user) {
-    return user == null ? const AuthUnauthenticated() : AuthAuthenticated(user);
+    if (user != null) return AuthAuthenticated(user);
+    if (state is AuthAuthenticated) {
+      return const AuthUnauthenticated(message: AuthMessages.sessionExpired);
+    }
+    return const AuthUnauthenticated();
   }
 
   /// Si el cierre falla, el usuario sigue autenticado: mostrar el acceso sería
