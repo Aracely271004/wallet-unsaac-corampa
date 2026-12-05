@@ -4,6 +4,8 @@ import 'package:wallet_unsaac/app.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/core/theme/seed_colors.dart';
 
+import 'helpers/fake_auth_repository.dart';
+
 /// Prueba de widget del Reto 4.
 void main() {
   testWidgets('el selector aplica el color a toda la app y conserva el modo', (
@@ -14,9 +16,10 @@ void main() {
         .color;
 
     await tester.pumpWidget(
-      const WalletApp(
-        firebaseStatus: FirebaseStatus.notConfigured(),
+      WalletApp(
+        firebaseStatus: const FirebaseStatus.notConfigured(),
         initialThemeMode: ThemeMode.dark,
+        authRepository: signedInAuthRepository(),
       ),
     );
     await tester.pumpAndSettle();

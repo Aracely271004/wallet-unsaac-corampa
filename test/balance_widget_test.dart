@@ -5,13 +5,18 @@ import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/features/wallet/data/repositories/flaky_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 
+import 'helpers/fake_auth_repository.dart';
+
 /// Pruebas de widget de la carga (Reto 3 de la Sesión 1, ahora con MovementsBloc).
 void main() {
   testWidgets('muestra el indicador de carga y luego el resumen (éxito)', (
     tester,
   ) async {
     await tester.pumpWidget(
-      const WalletApp(firebaseStatus: FirebaseStatus.notConfigured()),
+      WalletApp(
+        firebaseStatus: const FirebaseStatus.notConfigured(),
+        authRepository: signedInAuthRepository(),
+      ),
     );
 
     // El repositorio en memoria tarda 350 ms: primero se ve la carga.
@@ -30,6 +35,7 @@ void main() {
     await tester.pumpWidget(
       WalletApp(
         firebaseStatus: const FirebaseStatus.notConfigured(),
+        authRepository: signedInAuthRepository(),
         walletRepository: FlakyWalletRepository(
           failures: 1,
           latency: Duration.zero,

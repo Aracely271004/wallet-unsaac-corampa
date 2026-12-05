@@ -5,18 +5,28 @@ import 'package:wallet_unsaac/core/theme/app_theme.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
 import 'package:wallet_unsaac/core/theme/theme_preferences.dart';
 import 'package:wallet_unsaac/core/theme/theme_state.dart';
+import 'package:wallet_unsaac/features/auth/data/repositories/firebase_auth_repository.dart';
+import 'package:wallet_unsaac/features/auth/data/repositories/in_memory_auth_repository.dart';
+import 'package:wallet_unsaac/features/auth/domain/repositories/auth_repository.dart';
+import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
+import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
+import 'package:wallet_unsaac/features/auth/presentation/pages/auth_gate.dart';
 import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.dart';
-import 'package:wallet_unsaac/features/wallet/presentation/pages/wallet_home_page.dart';
 
 /// Raíz de la aplicación.
 ///
 /// Aquí se inyectan las dependencias que el resto del árbol necesita:
 /// - `RepositoryProvider<WalletRepository>`: capa de datos disponible para
 ///   cualquier pantalla o bloc.
+/// - `RepositoryProvider<AuthRepository>` (Sesión 3): Firebase si está listo;
+///   el repositorio en memoria si la app corre en modo local.
+/// - `BlocProvider<AuthBloc>` (Sesión 3): gobierna la sesión. Va por encima de
+///   `MaterialApp` para que el `AuthGate` y las pantallas que se abren con
+///   `Navigator.push` (registro) lo encuentren.
 /// - `BlocProvider<MovementsBloc>` (Sesión 2): flujo de movimientos. Va debajo
 ///   del `RepositoryProvider` porque su `create` lee el repositorio.
 /// - `BlocProvider<ThemeCubit>`: estado global del tema.
@@ -31,6 +41,7 @@ class WalletApp extends StatelessWidget {
     this.themePreferences,
     this.initialThemeMode = ThemeMode.system,
     this.walletRepository,
+    this.authRepository,
   });
 
   final FirebaseStatus firebaseStatus;
@@ -46,12 +57,22 @@ class WalletApp extends StatelessWidget {
   /// pruebas y evidencias). Si es nulo se usa el de memoria.
   final WalletRepository? walletRepository;
 
+  /// Sesión 3: permite sustituir la autenticación en las pruebas de widget.
+  final AuthRepository? authRepository;
+
   @override
   Widget build(BuildContext context) {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<WalletRepository>(
           create: (_) => walletRepository ?? InMemoryWalletRepository(),
+        ),
+        RepositoryProvider<AuthRepository>(
+          create: (_) =>
+              authRepository ??
+              (firebaseStatus.isReady
+                  ? FirebaseAuthRepository()
+                  : InMemoryAuthRepository()),
         ),
       ],
       child: MultiBlocProvider(
@@ -65,6 +86,13 @@ class WalletApp extends StatelessWidget {
           // Reto 2: se provee sobre MaterialApp para que la preferencia de
           // privacidad se mantenga mientras la app esté abierta.
           BlocProvider(create: (_) => PrivacyCubit()),
+          // Sesión 3: se crea de inmediato y empieza a observar la sesión.
+          BlocProvider<AuthBloc>(
+            lazy: false,
+            create: (context) =>
+                AuthBloc(repository: context.read<AuthRepository>())
+                  ..add(const AuthStarted()),
+          ),
           // Sesión 2: el bloc recibe el contrato, no construye la
           // implementación. `lazy: false` lo crea de inmediato y
           // `MovementsStarted` inicia la carga.
@@ -83,7 +111,8 @@ class WalletApp extends StatelessWidget {
               theme: AppTheme.light(seedColor: themeState.seedColor),
               darkTheme: AppTheme.dark(seedColor: themeState.seedColor),
               themeMode: themeState.mode,
-              home: WalletHomePage(firebaseStatus: firebaseStatus),
+              // Sesión 3: el gate decide entre acceso y billetera.
+              home: AuthGate(firebaseStatus: firebaseStatus),
             );
           },
         ),

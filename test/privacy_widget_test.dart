@@ -3,13 +3,18 @@ import 'package:wallet_unsaac/app.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/balance_card.dart';
 
+import 'helpers/fake_auth_repository.dart';
+
 /// Prueba de widget del Reto 2: el ojo oculta y restaura todos los importes.
 void main() {
   testWidgets('el botón de ojo oculta y muestra todos los importes', (
     tester,
   ) async {
     await tester.pumpWidget(
-      const WalletApp(firebaseStatus: FirebaseStatus.notConfigured()),
+      WalletApp(
+        firebaseStatus: const FirebaseStatus.notConfigured(),
+        authRepository: signedInAuthRepository(),
+      ),
     );
     await tester.pumpAndSettle();
 

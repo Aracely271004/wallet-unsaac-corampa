@@ -7,6 +7,8 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
 
+import 'helpers/fake_auth_repository.dart';
+
 import 'support/movements_fixtures.dart';
 
 /// Reto 4 — Filtro por tipo con BlocSelector.
@@ -98,7 +100,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const WalletApp(firebaseStatus: FirebaseStatus.notConfigured()),
+      WalletApp(
+        firebaseStatus: const FirebaseStatus.notConfigured(),
+        authRepository: signedInAuthRepository(),
+      ),
     );
     await tester.pumpAndSettle();
 

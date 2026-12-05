@@ -10,6 +10,8 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
 
+import 'helpers/fake_auth_repository.dart';
+
 import 'support/movements_fixtures.dart';
 
 /// Lee bien, pero falla al escribir. Permite probar el SnackBar sin red ni
@@ -67,6 +69,7 @@ void main() {
         await tester.pumpWidget(
           WalletApp(
             firebaseStatus: const FirebaseStatus.notConfigured(),
+            authRepository: signedInAuthRepository(),
             walletRepository: repository,
           ),
         );
@@ -100,6 +103,7 @@ void main() {
       await tester.pumpWidget(
         WalletApp(
           firebaseStatus: const FirebaseStatus.notConfigured(),
+          authRepository: signedInAuthRepository(),
           walletRepository: _WriteFailingRepository(),
         ),
       );
@@ -120,6 +124,7 @@ void main() {
       await tester.pumpWidget(
         WalletApp(
           firebaseStatus: const FirebaseStatus.notConfigured(),
+          authRepository: signedInAuthRepository(),
           walletRepository: FailingRepository(),
         ),
       );

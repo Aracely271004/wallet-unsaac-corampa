@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
 import 'package:wallet_unsaac/core/theme/theme_state.dart';
+import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
+import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
@@ -80,14 +82,23 @@ class WalletHomePage extends StatelessWidget {
               );
             },
           ),
-          // Sesión 2: menú con la acción «Vaciar historial».
+          // Sesión 2: «Vaciar historial». Sesión 3: «Cerrar sesión».
           PopupMenuButton<String>(
+            key: const Key('wallet_menu'),
             tooltip: 'Más opciones',
-            onSelected: (_) => _confirmClear(context),
+            onSelected: (value) => switch (value) {
+              'logout' => _confirmLogout(context),
+              _ => _confirmClear(context),
+            },
             itemBuilder: (context) => const [
               PopupMenuItem<String>(
                 value: 'clear',
                 child: Text('Vaciar historial'),
+              ),
+              PopupMenuItem<String>(
+                key: Key('wallet_logout'),
+                value: 'logout',
+                child: Text('Cerrar sesión'),
               ),
             ],
           ),
@@ -163,6 +174,32 @@ class WalletHomePage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Sesión 3: pide confirmación y envía `AuthLogoutRequested`. Si el cierre
+  /// falla, el AuthBloc conserva la sesión y el AuthGate muestra el mensaje.
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cerrar sesión'),
+        content: const Text('¿Quieres salir de tu billetera?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            key: const Key('logout_confirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Cerrar sesión'),
+          ),
+        ],
+      ),
+    );
+    if (!context.mounted) return;
+    if (confirmed != true) return;
+    context.read<AuthBloc>().add(const AuthLogoutRequested());
   }
 
   /// Pide confirmación antes de vaciar el historial. `context.mounted` evita
