@@ -15,10 +15,10 @@ const AuthUser testUser = AuthUser(
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({
     this.user,
-    Stream<AuthUser?>? stream,
+    this._stream,
     this.signInResult,
     this.registerResult,
-  }) : _stream = stream;
+  });
 
   AuthUser? user;
   final Stream<AuthUser?>? _stream;
