@@ -26,10 +26,12 @@ class AuthGate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
-      listenWhen: (previous, current) {
-        final message = _messageOf(current);
-        return message != null && message != _messageOf(previous);
-      },
+      // Reto 2: se compara el estado completo, no solo el mensaje. Dos
+      // cambios de nombre seguidos traen el mismo texto («Nombre
+      // actualizado.») con usuarios distintos y ambos deben avisarse. Un
+      // estado repetido no llega aquí porque el bloc no emite estados iguales.
+      listenWhen: (previous, current) =>
+          _messageOf(current) != null && previous != current,
       listener: (context, state) {
         final message = _messageOf(state);
         if (message == null) return;

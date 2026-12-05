@@ -42,6 +42,11 @@ abstract final class AuthMessages {
       'No se pudo conectar. Revisa tu conexión a Internet.';
   static const String unknown = 'Ocurrió un error inesperado. Inténtalo de nuevo.';
 
+  /// Reto 2: mensajes del perfil.
+  static const String displayNameUpdated = 'Nombre actualizado.';
+  static const String emptyDisplayName =
+      'El nombre no puede quedar vacío. Se conserva el anterior.';
+
   /// Reto 1: el mismo texto exista o no la cuenta, para no permitir que el
   /// formulario se use para averiguar qué correos están registrados.
   static const String passwordResetSent =

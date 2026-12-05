@@ -98,6 +98,24 @@ class InMemoryAuthRepository implements AuthRepository {
     await _simulateNetwork();
   }
 
+  /// Reto 2: igual que Firebase, cambiar el perfil no emite en
+  /// `authStateChanges`; el bloc usa el usuario devuelto.
+  @override
+  Future<AuthUser> updateDisplayName(String name) async {
+    await _simulateNetwork();
+    final current = _currentUser;
+    if (current == null) {
+      throw const AuthException(
+        AuthFailureReason.unknown,
+        AuthMessages.unknown,
+      );
+    }
+    final updated = current.copyWith(displayName: name);
+    _users[updated.email] = updated;
+    _currentUser = updated;
+    return updated;
+  }
+
   String _normalize(String email) => email.trim().toLowerCase();
 
   Future<void> _simulateNetwork() async {

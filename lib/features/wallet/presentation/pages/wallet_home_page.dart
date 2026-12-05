@@ -3,8 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
 import 'package:wallet_unsaac/core/theme/theme_state.dart';
+import 'package:wallet_unsaac/features/auth/domain/entities/auth_user.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
+import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.dart';
+import 'package:wallet_unsaac/features/auth/presentation/widgets/display_name_dialog.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
@@ -36,18 +39,61 @@ class WalletHomePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 20,
-        title: Row(
-          children: [
-            Icon(
-              Icons.account_balance_wallet_rounded,
-              color: theme.colorScheme.primary,
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              'Wallet UNSAAC',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 20),
-            ),
-          ],
+        // Reto 2 (Sesión 3): inicial y nombre del usuario en la barra. Solo
+        // esta parte se reconstruye cuando cambia el usuario.
+        title: BlocSelector<AuthBloc, AuthState, AuthUser?>(
+          selector: (state) =>
+              state is AuthAuthenticated ? state.user : null,
+          builder: (context, user) => Row(
+            children: [
+              Tooltip(
+                message: 'Editar nombre',
+                child: InkWell(
+                  key: const Key('profile_avatar'),
+                  customBorder: const CircleBorder(),
+                  onTap: user == null
+                      ? null
+                      : () => _editDisplayName(context, user),
+                  child: CircleAvatar(
+                    radius: 17,
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    child: Text(
+                      user?.initial ?? '?',
+                      style: TextStyle(
+                        color: theme.colorScheme.onPrimaryContainer,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text(
+                      'Wallet UNSAAC',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                      ),
+                    ),
+                    if (user != null)
+                      Text(
+                        user.visibleName,
+                        key: const Key('profile_name'),
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
           // Reto 4: abre el selector de color semilla.
@@ -174,6 +220,14 @@ class WalletHomePage extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Reto 2 (Sesión 3): abre el formulario y envía el nombre al AuthBloc.
+  Future<void> _editDisplayName(BuildContext context, AuthUser user) async {
+    final name = await DisplayNameDialog.show(context, user.displayName ?? '');
+    if (!context.mounted) return;
+    if (name == null) return;
+    context.read<AuthBloc>().add(AuthDisplayNameChanged(name));
   }
 
   /// Sesión 3: pide confirmación y envía `AuthLogoutRequested`. Si el cierre
