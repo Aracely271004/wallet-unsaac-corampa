@@ -251,12 +251,12 @@ Firebase. Las pruebas de widget de la billetera ahora inyectan
 
 | N.º | Verificación | Estado |
 |---|---|---|
-| 1 | Registro, acceso y cierre funcionan con Firebase real o modo local. | ☐ |
-| 2 | La sesión persiste al reiniciar la app (Firebase real). | ☐ |
+| 1 | Registro, acceso y cierre funcionan con Firebase real o modo local. | ✔ (Firebase real, proyecto `wallet-unsaac-corampa`) |
+| 2 | La sesión persiste al reiniciar la app (Firebase real). | ✔ |
 | 3 | `AuthGate` muestra login o billetera según el estado. | ✔ |
 | 4 | Los errores tienen mensajes comprensibles. | ✔ |
 | 5 | Pruebas del bloc y de widget. | ✔ |
-| 6 | `flutter analyze` y `flutter test` en verde. | ☐ |
+| 6 | `flutter analyze` y `flutter test` en verde. | ✔ |
 | 7 | README con configuración y modo local. | ✔ |
 | 8 | Sin contraseñas, tokens ni credenciales en el repositorio. | ✔ |
 
