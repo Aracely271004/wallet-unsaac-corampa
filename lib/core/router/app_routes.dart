@@ -10,10 +10,18 @@ abstract final class AppRoutes {
   static const String profile = '/profile';
   static const String movementDetail = '/movement/:id';
 
+  /// Reto 3: tercera rama del shell y su subruta con parámetro. La subruta es
+  /// relativa porque se declara dentro de `/settings`.
+  static const String settings = '/settings';
+  static const String sectionParam = 'section';
+  static const String settingsSection = ':$sectionParam';
+
   static const String splashName = 'splash';
   static const String loginName = 'login';
   static const String registerName = 'register';
   static const String homeName = 'home';
   static const String profileName = 'profile';
   static const String movementDetailName = 'movementDetail';
+  static const String settingsName = 'settings';
+  static const String settingsSectionName = 'settingsSection';
 }
