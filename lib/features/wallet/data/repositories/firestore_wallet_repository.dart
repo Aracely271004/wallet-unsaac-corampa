@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:wallet_unsaac/features/wallet/data/mappers/firestore_error_mapper.dart';
 import 'package:wallet_unsaac/features/wallet/data/mappers/movement_firestore_mapper.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/month_range.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
@@ -77,6 +78,25 @@ class FirestoreWalletRepository implements WalletRepository {
   Stream<WalletSummary> watchSummary() async* {
     final uid = await _uid();
     yield* _ordered(uid).snapshots().map(_summary).transform(_errorsFor(uid));
+  }
+
+  /// Reto 1: movimientos del mes, con el rango resuelto en el servidor.
+  ///
+  /// El filtro de rango y el orden usan el mismo campo (`date`), así que basta
+  /// el índice simple que Firestore crea solo. Si además se filtrara por
+  /// `type`, haría falta el índice compuesto (`type` ASC, `date` DESC)
+  /// declarado en `firestore.indexes.json`.
+  @override
+  Stream<WalletSummary> watchMonth(DateTime month) async* {
+    final uid = await _uid();
+    final range = MonthRange.of(month);
+    yield* _transactions(uid)
+        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(range.start))
+        .where('date', isLessThan: Timestamp.fromDate(range.end))
+        .orderBy('date', descending: true)
+        .snapshots()
+        .map(_summary)
+        .transform(_errorsFor(uid));
   }
 
   /// Traduce los errores del stream. Si la sesión de ese `uid` ya terminó

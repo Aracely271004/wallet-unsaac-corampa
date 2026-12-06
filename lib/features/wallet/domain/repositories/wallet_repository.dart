@@ -24,6 +24,10 @@ abstract interface class WalletRepository {
   /// mostrarse.
   Stream<WalletSummary> watchSummary();
 
+  /// Reto 1 (Sesión 5): como [watchSummary], pero solo con los movimientos
+  /// del mes de [month], del más reciente al más antiguo.
+  Stream<WalletSummary> watchMonth(DateTime month);
+
   /// Registra un movimiento y devuelve el resumen resultante.
   Future<WalletSummary> addMovement(Movement movement);
 
