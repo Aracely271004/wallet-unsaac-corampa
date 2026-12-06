@@ -149,7 +149,8 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     return _execute(
       emit,
       removeFailureMessage,
-      () => _repository.removeMovement(event.movementId),
+      // Reto 2 (Sesión 5): borrado lógico; el movimiento va a la papelera.
+      () => _repository.softDelete(event.movementId),
     );
   }
 

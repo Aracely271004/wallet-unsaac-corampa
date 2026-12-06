@@ -8,6 +8,9 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 /// documento (`users/{uid}/transactions/{txId}`).
 abstract final class MovementFirestoreMapper {
   /// Escribe los cinco campos con el tipo que exigen las reglas.
+  ///
+  /// Reto 2: `deletedAt` no se escribe aquí. Un documento nuevo nace activo y
+  /// el borrado lógico lo marca el repositorio con la hora del servidor.
   static Map<String, Object?> toMap(Movement movement) {
     return <String, Object?>{
       'title': movement.title,
@@ -37,6 +40,8 @@ abstract final class MovementFirestoreMapper {
           ? MovementType.income
           : MovementType.expense,
       date: _dateOf(data['date']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+      // Reto 2: si falta (documentos anteriores al reto), está activo.
+      deletedAt: _dateOf(data['deletedAt']),
     );
   }
 

@@ -34,6 +34,11 @@ class _WriteFailingRepository extends InMemoryWalletRepository {
   @override
   Future<WalletSummary> removeMovement(String movementId) async =>
       throw Exception('Sin conexión');
+
+  /// Sesión 5, Reto 2: la interfaz elimina con borrado lógico.
+  @override
+  Future<WalletSummary> softDelete(String movementId) async =>
+      throw Exception('Sin conexión');
 }
 
 /// Reto 3 — Error visible y reintento.

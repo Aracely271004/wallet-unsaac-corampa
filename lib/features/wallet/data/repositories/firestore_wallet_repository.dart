@@ -51,11 +51,22 @@ class FirestoreWalletRepository implements WalletRepository {
     return _transactions(uid).orderBy('date', descending: true);
   }
 
-  WalletSummary _summary(QuerySnapshot<Map<String, dynamic>> snapshot) {
-    final movements = snapshot.docs
+  List<Movement> _movementsOf(QuerySnapshot<Map<String, dynamic>> snapshot) {
+    return snapshot.docs
         .map(MovementFirestoreMapper.fromSnapshot)
         .toList(growable: false);
-    return WalletSummary(movements: movements);
+  }
+
+  /// Reto 2: el resumen solo incluye los movimientos activos. El filtro se
+  /// hace en el cliente porque los documentos anteriores al reto no tienen
+  /// `deletedAt`, y Firestore no encuentra un campo ausente con
+  /// `isNull: true`.
+  WalletSummary _summary(QuerySnapshot<Map<String, dynamic>> snapshot) {
+    return WalletSummary(
+      movements: _movementsOf(
+        snapshot,
+      ).where((movement) => !movement.isDeleted).toList(growable: false),
+    );
   }
 
   /// Ejecuta una operación y traduce cualquier error de Firestore.
@@ -125,6 +136,31 @@ class FirestoreWalletRepository implements WalletRepository {
     final uid = await _uid();
     await _transactions(uid).doc(movementId).delete();
     return loadSummary();
+  });
+
+  /// Reto 2: borrado lógico con la hora del servidor. El documento se
+  /// conserva con el mismo `id`.
+  @override
+  Future<WalletSummary> softDelete(String movementId) => _guard(() async {
+    final uid = await _uid();
+    try {
+      await _transactions(uid).doc(movementId).update(<String, Object?>{
+        'deletedAt': FieldValue.serverTimestamp(),
+      });
+    } on FirebaseException catch (error) {
+      if (error.code != 'not-found') rethrow;
+    }
+    return loadSummary();
+  });
+
+  /// Reto 2: la papelera se reconstruye desde los mismos documentos.
+  @override
+  Future<List<Movement>> loadTrash() => _guard(() async {
+    final uid = await _uid();
+    final snapshot = await _ordered(uid).get();
+    return _movementsOf(
+      snapshot,
+    ).where((movement) => movement.isDeleted).toList(growable: false);
   });
 
   /// Reemplaza los campos del movimiento. Si el documento no existe, no se

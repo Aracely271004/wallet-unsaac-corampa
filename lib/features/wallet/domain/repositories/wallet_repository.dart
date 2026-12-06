@@ -33,8 +33,20 @@ abstract interface class WalletRepository {
 
   /// Elimina el movimiento indicado y devuelve el resumen resultante.
   ///
+  /// Sesión 5: es un borrado físico; la interfaz usa [softDelete].
+  ///
   /// Si el identificador no existe, la operación no falla: es idempotente.
   Future<WalletSummary> removeMovement(String movementId);
+
+  /// Reto 2 (Sesión 5): borrado lógico. Marca `deletedAt` y devuelve el
+  /// resumen sin ese movimiento, que sigue guardado con el mismo `id` y se
+  /// puede recuperar con [loadTrash]. Es lo que usa la interfaz al eliminar.
+  ///
+  /// Si el identificador no existe, la operación no falla.
+  Future<WalletSummary> softDelete(String movementId);
+
+  /// Reto 2 (Sesión 5): movimientos con borrado lógico (la papelera).
+  Future<List<Movement>> loadTrash();
 
   /// Reto 1: reemplaza el movimiento que tiene el mismo `id` y devuelve el
   /// resumen resultante. El movimiento conserva su posición en la lista.
