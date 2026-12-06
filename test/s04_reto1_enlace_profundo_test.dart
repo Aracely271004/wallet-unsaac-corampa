@@ -42,6 +42,15 @@ void main() {
       expect(AppRouter.safeFrom('/login'), isNull);
       expect(AppRouter.safeFrom('/home'), isNull);
     });
+    
+    test('un enlace wallet:// se reduce a su ruta interna', () {
+      final uri = Uri.parse('wallet://unsaac/movement/tx-001');
+      expect(AppRouter.internalLocation(uri), '/movement/tx-001');
+      expect(
+        AppRouter.safeFrom(AppRouter.internalLocation(uri)),
+        '/movement/tx-001',
+      );
+    });
   });
 
   testWidgets('sin sesión, el enlace pide acceso y luego abre el detalle', (

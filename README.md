@@ -36,7 +36,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.12.2 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 133 pruebas: 116 de las Sesiones 1–3 y 17 de navegación) |
+| `flutter test` | +134: All tests passed! (116 de las Sesiones 1–3 y 18 de navegación) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
@@ -254,7 +254,7 @@ La suscripción se cancela en `dispose`. Por eso ninguna pantalla llama a
 | 6 | Detalle con parámetro. | ✔ |
 | 7 | Página de error. | ✔ |
 | 8 | Cinco pruebas de navegación. | ✔ |
-| 9 | Suite completa y `flutter analyze` en verde. | ☐ |
+| 9 | Suite completa y `flutter analyze` en verde. | ✔ |
 | 10 | README, matriz de accesos y sin credenciales. | ✔ |
 
 La seguridad real no está en la ruta: el guardián protege pantallas, y en la

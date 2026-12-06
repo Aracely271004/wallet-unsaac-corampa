@@ -54,7 +54,7 @@ class AppRouter {
     // /login, y se recupera al autenticarse.
     final pending = (isSplash || isAuthPage)
         ? safeFrom(state.uri.queryParameters['from'])
-        : safeFrom(state.uri.toString());
+        : safeFrom(internalLocation(state.uri));
 
     if (authState is AuthInitial) {
       return isSplash ? null : withFrom(AppRoutes.splash, pending);
@@ -95,6 +95,12 @@ class AppRouter {
     return value;
   }
 
+  /// Reto 1: un enlace que llega con la app abierta trae la URI completa
+  /// (`wallet://unsaac/movement/tx-001`); para `from` se usa solo la ruta
+  /// interna y su consulta.
+  @visibleForTesting
+  static String internalLocation(Uri uri) =>
+      uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
   /// Reto 1: agrega `?from=` solo cuando hay un destino pendiente.
   @visibleForTesting
   static String withFrom(String base, String? from) {
