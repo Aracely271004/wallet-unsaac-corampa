@@ -46,8 +46,15 @@ class AppRouter {
     final isAuthPage =
         location == AppRoutes.login || location == AppRoutes.register;
 
+    // Reto 1: destino pendiente. Un enlace profundo que llega antes de
+    // resolver la sesión (o sin sesión) viaja en `?from=` por /splash y
+    // /login, y se recupera al autenticarse.
+    final pending = (isSplash || isAuthPage)
+        ? safeFrom(state.uri.queryParameters['from'])
+        : safeFrom(state.uri.toString());
+
     if (authState is AuthInitial) {
-      return isSplash ? null : AppRoutes.splash;
+      return isSplash ? null : withFrom(AppRoutes.splash, pending);
     }
 
     // Loading puede ser el arranque o el envío de un formulario. En ambos
@@ -56,14 +63,40 @@ class AppRouter {
     if (authState is AuthLoading) return null;
 
     if (authState is AuthAuthenticated) {
-      return (isSplash || isAuthPage) ? AppRoutes.home : null;
+      return (isSplash || isAuthPage) ? (pending ?? AppRoutes.home) : null;
     }
 
     if (authState is AuthUnauthenticated) {
-      return isAuthPage ? null : AppRoutes.login;
+      return isAuthPage ? null : withFrom(AppRoutes.login, pending);
     }
 
     return null;
+  }
+
+  /// Reto 1: solo acepta rutas internas (`/algo`). Rechaza URLs externas o
+  /// `//host` para no convertir `from` en una redirección abierta, y descarta
+  /// las rutas públicas y `/home`, que ya es el destino por defecto.
+  @visibleForTesting
+  static String? safeFrom(String? value) {
+    if (value == null || !value.startsWith('/') || value.startsWith('//')) {
+      return null;
+    }
+    final path = Uri.tryParse(value)?.path;
+    if (path == null ||
+        path == AppRoutes.home ||
+        path == AppRoutes.splash ||
+        path == AppRoutes.login ||
+        path == AppRoutes.register) {
+      return null;
+    }
+    return value;
+  }
+
+  /// Reto 1: agrega `?from=` solo cuando hay un destino pendiente.
+  @visibleForTesting
+  static String withFrom(String base, String? from) {
+    if (from == null) return base;
+    return Uri(path: base, queryParameters: {'from': from}).toString();
   }
 
   List<RouteBase> _routes() {
