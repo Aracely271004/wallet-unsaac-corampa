@@ -96,14 +96,24 @@ void main() {
   testWidgets('desde la billetera, el tile abre el detalle y vuelve con pop', (
     tester,
   ) async {
-    final router = await _pumpApp(tester, signedInAuthRepository());
+    await _pumpApp(tester, signedInAuthRepository());
 
-    await tester.tap(find.text('Sueldo de prácticas'));
+    // La barra inferior reduce el alto visible: primero se desplaza la lista.
+    final tile = find.text('Sueldo de prácticas');
+    await tester.ensureVisible(tile);
     await tester.pumpAndSettle();
-    expect(_location(router).path, '/movement/tx-001');
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    // Con push, la ubicación base del enrutador sigue siendo /home; se
+    // verifica la pantalla apilada.
+    expect(find.text('Detalle del movimiento'), findsOneWidget);
+    expect(find.text('Ruta: /movement/tx-001'), findsOneWidget);
 
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
-    expect(_location(router).path, '/home');
+    expect(find.text('Detalle del movimiento'), findsNothing);
+    // La lista quedó desplazada: la tarjeta de saldo ya no está construida,
+    // pero el movimiento tocado sigue visible en la billetera.
+    expect(find.text('Sueldo de prácticas'), findsOneWidget);
   });
 }
