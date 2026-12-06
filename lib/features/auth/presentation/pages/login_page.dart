@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:wallet_unsaac/core/config/demo_credentials.dart';
+import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.dart';
-import 'package:wallet_unsaac/features/auth/presentation/pages/register_page.dart';
 import 'package:wallet_unsaac/features/auth/presentation/utils/auth_validators.dart';
 import 'package:wallet_unsaac/features/auth/presentation/widgets/auth_form_field.dart';
 import 'package:wallet_unsaac/features/auth/presentation/widgets/auth_scaffold.dart';
@@ -45,10 +46,10 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
+  /// Sesión 4: el registro se apila con `pushNamed`, así «volver» regresa al
+  /// login con `pop`.
   Future<void> _openRegister() async {
-    await Navigator.of(
-      context,
-    ).push<void>(MaterialPageRoute<void>(builder: (_) => const RegisterPage()));
+    await context.pushNamed(AppRoutes.registerName);
   }
 
   /// Reto 1: pide el correo (precargado con el del formulario) y envía la

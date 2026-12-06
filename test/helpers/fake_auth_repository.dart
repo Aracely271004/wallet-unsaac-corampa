@@ -100,7 +100,7 @@ class FakeAuthRepository implements AuthRepository {
 }
 
 /// Repositorio con la sesión ya iniciada. Las pruebas de la billetera lo usan
-/// porque, desde la Sesión 3, el AuthGate muestra el login si no hay sesión.
+/// porque, sin sesión, el guardián de rutas (Sesión 4) lleva al login.
 FakeAuthRepository signedInAuthRepository() => FakeAuthRepository(
   user: testUser,
   stream: Stream<AuthUser?>.value(testUser),

@@ -16,12 +16,17 @@ class MovementTile extends StatelessWidget {
     this.hideAmount = false,
     this.onDelete,
     this.onEdit,
+    this.onTap,
   });
 
   final Movement movement;
   final bool hideAmount;
   final VoidCallback? onDelete;
   final VoidCallback? onEdit;
+
+  /// Sesión 4: abre el detalle. El tile no conoce las rutas; la pantalla
+  /// decide a dónde navegar.
+  final VoidCallback? onTap;
 
   static const String mask = '••••';
 
@@ -38,6 +43,7 @@ class MovementTile extends StatelessWidget {
 
     return Card(
       child: ListTile(
+        onTap: onTap,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: accent.withValues(alpha: 0.12),

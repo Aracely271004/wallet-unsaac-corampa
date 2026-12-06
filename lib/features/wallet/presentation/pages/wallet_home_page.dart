@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
+import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
 import 'package:wallet_unsaac/core/theme/theme_state.dart';
 import 'package:wallet_unsaac/features/auth/domain/entities/auth_user.dart';
@@ -231,7 +233,7 @@ class WalletHomePage extends StatelessWidget {
   }
 
   /// Sesión 3: pide confirmación y envía `AuthLogoutRequested`. Si el cierre
-  /// falla, el AuthBloc conserva la sesión y el AuthGate muestra el mensaje.
+  /// falla, el AuthBloc conserva la sesión y la app muestra el mensaje.
   Future<void> _confirmLogout(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -531,6 +533,12 @@ class _FilteredMovements extends StatelessWidget {
                 MovementRemoved(movement.id),
               ),
               onEdit: () => onEdit(movement),
+              // Sesión 4: ruta nombrada con parámetro; push conserva la
+              // billetera debajo para volver con pop.
+              onTap: () => context.pushNamed(
+                AppRoutes.movementDetailName,
+                pathParameters: {'id': movement.id},
+              ),
             ),
             const SizedBox(height: 10),
           ],

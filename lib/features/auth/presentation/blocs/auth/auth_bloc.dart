@@ -109,7 +109,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   /// Reto 1: solo tiene sentido sin sesión (desde el login). El resultado se
-  /// informa con un mensaje genérico en `AuthUnauthenticated`; el AuthGate lo
+  /// informa con un mensaje genérico en `AuthUnauthenticated`; la app lo
   /// muestra en un SnackBar. `AuthLoading` antes del resultado hace que dos
   /// pedidos seguidos muestren el mensaje dos veces.
   Future<void> _onPasswordReset(
