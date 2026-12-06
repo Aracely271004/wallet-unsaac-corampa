@@ -1,13 +1,20 @@
-# Wallet UNSAAC — Sesión 4: navegación protegida con GoRouter (cierre de D2)
+# Wallet UNSAAC — Sesión 5: Cloud Firestore (base de D3)
 
 Aplicativo de finanzas personales del curso **Desarrollo de Software II
 (IF616BIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
 de la UNSAAC.
 
 Autora: **Aracely Fiorela Corampa Palacios** (código 222067).
-Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-04` · ramas
-de los retos de la Sesión 4: `s04-reto-1` … `s04-reto-3` (Sesión 3:
-`s03-reto-N`; Sesión 2: `reto-1` … `reto-4`).
+Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-05` · ramas
+de los retos de la Sesión 5: `s05-reto-1` … `s05-reto-3` (Sesión 4:
+`s04-reto-N`; Sesión 3: `s03-reto-N`; Sesión 2: `reto-1` … `reto-4`).
+
+**Sesión 5 (lunes 23 de noviembre de 2026):** los movimientos dejan la memoria
+y pasan a Cloud Firestore, en una subcolección por usuario
+(`users/{uid}/transactions/{txId}`) protegida con reglas que aíslan a cada
+usuario y validan los datos. Un mapeador traduce la entidad al documento
+(`DateTime` ↔ `Timestamp`) y el repositorio expone `watchSummary()` con
+`snapshots()`; el `MovementsBloc` lo escucha. Es la base de **D3**.
 
 **Sesión 4 (miércoles 18 de noviembre de 2026):** la navegación pasa a ser
 declarativa con GoRouter. Un guardián de sesión (`redirect`) protege las
@@ -36,7 +43,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.12.2 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | +134: All tests passed! (116 de las Sesiones 1–3 y 18 de navegación) |
+| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 157 pruebas: 134 de las Sesiones 1–4 y 23 de Firestore) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
@@ -118,6 +125,9 @@ lib/
 │   │   └── theme_state.dart       # estado inmutable con Equatable
 │   └── utils/
 │       └── money.dart             # formato de soles y fechas
+firestore.rules                    # Sesión 5: aislamiento por uid y validación
+firestore.indexes.json             # Sesión 5: índice compuesto (type, date)
+firebase.json · .firebaserc        # despliegue con firebase deploy
 └── features/
     ├── navigation/                # Sesión 4: shell y perfil
     ├── settings/                  # Sesión 4 · Reto 3
@@ -129,13 +139,20 @@ lib/
     └── wallet/
         ├── domain/
         │   ├── entities/
-        │   │   ├── movement.dart
+        │   │   ├── movement.dart        # S5: deletedAt y auditoría
+        │   │   ├── month_range.dart     # S5 · Reto 1
         │   │   └── wallet_summary.dart
+        │   ├── failures/
+        │   │   └── wallet_failure.dart  # S5: error ya traducido
         │   └── repositories/
-        │       └── wallet_repository.dart
+        │       └── wallet_repository.dart  # S5: watchSummary, watchMonth…
         ├── data/
+        │   ├── mappers/                 # S5: entidad ↔ documento y errores
+        │   │   ├── movement_firestore_mapper.dart
+        │   │   └── firestore_error_mapper.dart
         │   └── repositories/
-        │       └── in_memory_wallet_repository.dart
+        │       ├── firestore_wallet_repository.dart  # S5: snapshots()
+        │       └── in_memory_wallet_repository.dart  # S5: stream local
         └── presentation/
             ├── blocs/movements/
             │   ├── movement_filter.dart   # Reto 4: all · income · expense
@@ -169,6 +186,170 @@ presentation → domain ← data
 - `domain` no importa Flutter, Firebase ni HTTP.
 
 El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
+
+## Persistencia en Cloud Firestore (Sesión 5 · base de D3)
+
+### Preparar Firestore (una sola vez)
+
+1. Firebase Console → **Firestore Database** → **Crear base de datos** →
+   edición **Standard**, ubicación cercana (por ejemplo
+   `southamerica-west1`) y **modo de producción** (todo cerrado hasta
+   publicar las reglas).
+2. Publicar las reglas y el índice desde la raíz del proyecto:
+
+   ```bash
+   firebase deploy --only firestore:rules,firestore:indexes
+   ```
+
+   `.firebaserc` apunta al proyecto `wallet-unsaac-corampa`, y `firebase.json`
+   a `firestore.rules` y `firestore.indexes.json`.
+3. Ejecutar la app con Firebase configurado. Si Firebase no está listo, la app
+   usa el repositorio en memoria (modo local), sin cambiar ninguna pantalla.
+
+### Modelo
+
+Ruta: `users/{uid}/transactions/{txId}`. El `uid` sale del token de la sesión;
+el `txId` es el identificador del documento y **no** se guarda como campo
+(`fromMap` lo recibe de `DocumentSnapshot.id`).
+
+| Campo | Tipo | Restricción (reglas) | Quién lo escribe |
+|---|---|---|---|
+| `title` | string | 1 a 120 caracteres | app |
+| `category` | string | hasta 60 caracteres | app |
+| `amount` | number | > 0 y ≤ 1 000 000 | app |
+| `type` | string | `income` o `expense` | app |
+| `date` | timestamp | fecha del movimiento | app (`Timestamp.fromDate`) |
+| `deletedAt` | timestamp o nulo | Reto 2: ausente o nulo = activo | servidor (`serverTimestamp`) |
+| `createdAt` | timestamp | Reto 3: igual a `request.time` al crear; no cambia | servidor |
+| `updatedAt` | timestamp | Reto 3: igual a `request.time` en cada escritura | servidor |
+| `createdBy` | string | Reto 3: igual a `request.auth.uid`; no cambia | repositorio (uid del token) |
+
+**¿Por qué una subcolección y no una colección global con `uid`?** Porque la
+ruta ya declara al dueño: la regla compara `request.auth.uid == uid` una sola
+vez, las consultas no necesitan filtrar por `uid` (no se puede olvidar el
+filtro) y el aislamiento es estructural. Con una colección global, cada
+consulta tendría que filtrar y la regla dependería de un campo que el cliente
+escribe.
+
+**¿Por qué `Timestamp` y no texto?** Porque ordena y filtra por rango de forma
+correcta; un texto depende del formato.
+
+El dominio no importa `cloud_firestore`: toda la conversión vive en
+`data/mappers/movement_firestore_mapper.dart`. `fromMap` es tolerante (un
+documento incompleto usa valores seguros y no rompe la lista); `toMap` es
+estricto y solo escribe los cinco campos de la app.
+
+### Reglas y matriz de acceso
+
+Las reglas están en [`firestore.rules`](firestore.rules): `owns(uid)` exige
+sesión y que el `uid` del token sea el de la ruta; `validTransaction` admite
+solo los campos de la tabla y valida tipos, longitudes, monto y fecha. El
+documento `users/{uid}` no se puede borrar desde el cliente.
+
+| Operación | Dueño | Otro usuario | Sin sesión |
+|---|---|---|---|
+| Leer sus movimientos | Permitido | Denegado | Denegado |
+| Crear movimiento | Permitido si los datos son válidos | Denegado | Denegado |
+| Actualizar movimiento | Permitido si es válido y no cambia la autoría | Denegado | Denegado |
+| Eliminar movimiento | Permitido | Denegado | Denegado |
+| Leer `users/{uid}` | Permitido | Denegado | Denegado |
+| Borrar `users/{uid}` | Denegado | Denegado | Denegado |
+
+**Prueba de aislamiento con dos usuarios** (paso 14):
+
+| Caso | Usuario A | Usuario B |
+|---|---|---|
+| Lee su colección | Permitido | Permitido |
+| Lee la colección ajena | Denegado | Denegado |
+| Crea datos inválidos (`amount: -5`) | Denegado | Denegado |
+| Elimina su movimiento | Permitido | Permitido |
+
+_Evidencia: capturas del simulador de reglas (Rules Playground) con el caso
+permitido y el denegado._
+
+Ocultar un botón o validar un formulario no protege los datos: alguien puede
+llamar al SDK directamente. La frontera real es la regla, que Firestore evalúa
+en el servidor con el token de Auth. La API key de Firebase identifica el
+proyecto, no autoriza datos.
+
+### Consulta, índices y caché
+
+- **Consulta principal:** `users/{uid}/transactions` ordenada por
+  `date` descendente. Usa el índice simple que Firestore crea solo.
+- **Índice compuesto declarado** (`firestore.indexes.json`): `type` ASC +
+  `date` DESC, para filtrar por tipo y ordenar por fecha (panel de la
+  Sesión 6). Se publica con las reglas.
+- **Reto 1** (`watchMonth`): el rango (`date >= inicio` y `date < fin`) y el
+  orden usan el mismo campo, así que **no** necesita índice compuesto. Si se
+  combinara con `type`, usaría el índice declarado.
+- **Caché sin conexión:** el SDK guarda los documentos ya leídos. Sin red, la
+  billetera abre con los últimos movimientos y una escritura aparece de
+  inmediato (latency compensation) y se confirma al volver la conexión; en ese
+  intervalo `createdAt` y `updatedAt` llegan nulos porque los fija el
+  servidor. **Índice no es caché:** el índice acelera la consulta en el
+  servidor; la caché guarda datos en el dispositivo. La caché tampoco reemplaza
+  a las reglas: se evalúan cuando la escritura llega al servidor.
+
+### Repositorio reactivo
+
+- `WalletRepository.watchSummary()` emite el resumen actual y uno nuevo por
+  cada cambio. En Firestore sale de `snapshots()`; en memoria, de un
+  `StreamController.broadcast` (modo local y pruebas sin Firebase).
+- El repositorio espera la sesión antes de leer (`waitForSession`): la app lo
+  crea antes de que Auth restaure al usuario y así nunca lee con `uid` nulo.
+- **Consumo en la interfaz:** el `MovementsBloc` sigue siendo el dueño del
+  estado. Después de la primera carga escucha `watchSummary()`: un cambio
+  hecho en otro dispositivo o en la consola llega a la lista sin recargar.
+  Mientras hay una operación en curso ignora el stream, porque el resultado
+  de la operación ya trae ese cambio.
+- **Cambio de usuario:** al cerrar sesión, `MovementsReset` olvida el resumen
+  y cancela la escucha; al entrar otra vez, se recarga la colección del nuevo
+  `uid`. El usuario B nunca ve, ni por un instante, los datos que quedaron en
+  memoria del usuario A.
+- **Errores:** `FirestoreErrorMapper` traduce `permission-denied`,
+  `unavailable`, `failed-precondition`… a mensajes comprensibles
+  (`WalletFailure`). El `permission-denied` que llega justo después de cerrar
+  sesión se descarta: no es un error del usuario.
+- El tema ya usaba Material 3 con `ColorScheme.fromSeed` y
+  `MultiBlocProvider` desde las Sesiones 1–2 (paso 12).
+
+### Pruebas de la capa de datos (sin Firebase)
+
+| Archivo | N.º | Qué verifica |
+|---|---|---|
+| `movement_firestore_mapper_test.dart` | 4 | `toMap` con `Timestamp` y sin `id`; `fromMap` con el id del documento; valores seguros; tipos incorrectos. |
+| `firestore_error_mapper_test.dart` | 3 | Mensajes de `permission-denied`, red, índice, sesión y desconocidos. |
+| `in_memory_wallet_repository_test.dart` | +1 | `watchSummary` emite el estado inicial y el cambio. |
+| `movements_bloc_stream_test.dart` | 4 | Cambio externo en la lista, reset al cerrar sesión, resultado tardío descartado y error del stream visible. |
+| `s05_reto1_rango_fechas_test.dart` | 3 | Rango semiabierto, diciembre → enero y `watchMonth`. |
+| `s05_reto2_borrado_logico_test.dart` | 4 | Borrado lógico, papelera, idempotencia, bloc y mapeador. |
+| `s05_reto3_auditoria_test.dart` | 4 | El mapeador conserva fechas y autor, `toMap` no escribe la auditoría, la edición la conserva. |
+
+Las reglas y el aislamiento se prueban en el simulador de reglas de la
+consola (el emulador de Firestore permitiría automatizarlo más adelante).
+
+### Retos de la Sesión 5
+
+| Reto | Decisión principal | Pruebas |
+|---|---|---|
+| 1 · Rango de fechas | `watchMonth(month)` con `where('date', isGreaterThanOrEqualTo: inicio)`, `where('date', isLessThan: fin)` y `orderBy('date', descending: true)`. `MonthRange` es semiabierto `[inicio, fin)`: no hay que calcular el último día del mes ni preocuparse por las 23:59. | `s05_reto1_rango_fechas_test.dart` (3) |
+| 2 · Borrado lógico | `softDelete(id)` marca `deletedAt` con la hora del servidor; el resumen solo muestra los activos y `loadTrash()` reconstruye la papelera con los mismos `id`. Eliminar desde la billetera usa el borrado lógico. El filtro se hace en el cliente porque los documentos anteriores no tienen `deletedAt` y Firestore no encuentra un campo ausente con `isNull`. | `s05_reto2_borrado_logico_test.dart` (4) |
+| 3 · Auditoría | El repositorio agrega `createdAt`, `updatedAt` (`FieldValue.serverTimestamp()`) y `createdBy` (uid del token). Las reglas exigen `createdBy == request.auth.uid` y fechas iguales a `request.time` al crear, y que `createdAt` y `createdBy` no cambien al actualizar. **El cliente no debe poder cambiar `createdBy`** porque entonces la auditoría sería una declaración del propio cliente: cualquiera podría atribuir un movimiento a otra persona o borrar su rastro. Solo el token, verificado por el servidor, prueba quién escribió. | `s05_reto3_auditoria_test.dart` (4) |
+
+### Lista de D3
+
+| N.º | Verificación | Cumple |
+|---|---|---|
+| 1 | Colección por usuario operativa. | ☐ |
+| 2 | Reglas publicadas y probadas. | ☐ |
+| 3 | Mapper y modelo documentados. | ✔ |
+| 4 | Repositorio con `snapshots()`. | ✔ |
+| 5 | Stream consumido por la interfaz (bloc). | ✔ |
+| 6 | Caché sin conexión explicada. | ✔ |
+| 7 | Índice compuesto declarado. | ✔ |
+| 8 | Aislamiento de dos usuarios. | ☐ |
+| 9 | Pruebas y analyze en verde. | ☐ |
+| 10 | README y matriz de acceso. | ✔ |
 
 ## Navegación protegida (Sesión 4 · cierre de D2)
 
