@@ -3,6 +3,9 @@ rules_version = '2';
 // Sesión 5: reglas de Wallet UNSAAC.
 // - Solo el dueño (request.auth.uid == uid de la ruta) lee y escribe.
 // - Cada movimiento se valida: campos permitidos, tipos, longitudes y monto.
+// - Reto 2: el campo deletedAt permite el borrado lógico.
+// - Reto 3: createdAt, updatedAt y createdBy los fija el servidor y no se
+//   pueden falsificar.
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() {
@@ -14,7 +17,10 @@ service cloud.firestore {
     }
 
     function validTransaction(data) {
-      return data.keys().hasOnly(['title', 'category', 'amount', 'type', 'date', 'deletedAt'])
+      return data.keys().hasOnly([
+          'title', 'category', 'amount', 'type', 'date',
+          'deletedAt', 'createdAt', 'updatedAt', 'createdBy'
+        ])
         && data.keys().hasAll(['title', 'category', 'amount', 'type', 'date'])
         && data.title is string
         && data.title.size() > 0
@@ -30,6 +36,23 @@ service cloud.firestore {
         && (!('deletedAt' in data) || data.deletedAt == null || data.deletedAt is timestamp);
     }
 
+    // Reto 3: al crear, la autoría es la del token y las fechas, las del
+    // servidor (FieldValue.serverTimestamp() llega como request.time).
+    function validCreate(data) {
+      return data.createdBy == request.auth.uid
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    // Reto 3: al actualizar, createdAt y createdBy no cambian y updatedAt es
+    // la hora del servidor. get(..., null) admite documentos anteriores al
+    // reto, que no tienen esos campos.
+    function validUpdate(data, previous) {
+      return data.get('createdBy', null) == previous.get('createdBy', null)
+        && data.get('createdAt', null) == previous.get('createdAt', null)
+        && data.updatedAt == request.time;
+    }
+
     match /users/{uid} {
       allow read: if owns(uid);
       allow create, update: if owns(uid);
@@ -38,7 +61,12 @@ service cloud.firestore {
 
       match /transactions/{txId} {
         allow read, delete: if owns(uid);
-        allow create, update: if owns(uid) && validTransaction(request.resource.data);
+        allow create: if owns(uid)
+          && validTransaction(request.resource.data)
+          && validCreate(request.resource.data);
+        allow update: if owns(uid)
+          && validTransaction(request.resource.data)
+          && validUpdate(request.resource.data, resource.data);
       }
     }
   }

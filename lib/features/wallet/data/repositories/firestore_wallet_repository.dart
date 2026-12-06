@@ -14,6 +14,10 @@ import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_reposit
 /// La ruta es `users/{uid}/transactions/{txId}`. El `uid` se obtiene del
 /// usuario autenticado, nunca de un parámetro que la interfaz pueda
 /// falsificar. Los errores de Firestore salen como `WalletFailure`.
+///
+/// Reto 3: cada escritura agrega la auditoría (`createdAt`, `updatedAt`,
+/// `createdBy`) con la hora del servidor; las reglas rechazan valores
+/// falsificados.
 class FirestoreWalletRepository implements WalletRepository {
   FirestoreWalletRepository({
     FirebaseFirestore? firestore,
@@ -125,9 +129,14 @@ class FirestoreWalletRepository implements WalletRepository {
   @override
   Future<WalletSummary> addMovement(Movement movement) => _guard(() async {
     final uid = await _uid();
-    await _transactions(
-      uid,
-    ).doc(movement.id).set(MovementFirestoreMapper.toMap(movement));
+    await _transactions(uid).doc(movement.id).set(<String, Object?>{
+      ...MovementFirestoreMapper.toMap(movement),
+      // Reto 3: las reglas exigen createdAt == updatedAt == request.time y
+      // createdBy == request.auth.uid.
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+      'createdBy': uid,
+    });
     return loadSummary();
   });
 
@@ -146,6 +155,7 @@ class FirestoreWalletRepository implements WalletRepository {
     try {
       await _transactions(uid).doc(movementId).update(<String, Object?>{
         'deletedAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
       });
     } on FirebaseException catch (error) {
       if (error.code != 'not-found') rethrow;
@@ -169,9 +179,12 @@ class FirestoreWalletRepository implements WalletRepository {
   Future<WalletSummary> updateMovement(Movement movement) => _guard(() async {
     final uid = await _uid();
     try {
-      await _transactions(
-        uid,
-      ).doc(movement.id).update(MovementFirestoreMapper.toMap(movement));
+      // `update` cambia solo estos campos: createdAt y createdBy se conservan,
+      // como exigen las reglas del Reto 3.
+      await _transactions(uid).doc(movement.id).update(<String, Object?>{
+        ...MovementFirestoreMapper.toMap(movement),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
     } on FirebaseException catch (error) {
       if (error.code != 'not-found') rethrow;
     }

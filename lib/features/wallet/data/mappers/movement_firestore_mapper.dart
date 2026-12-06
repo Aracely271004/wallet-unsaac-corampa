@@ -11,6 +11,10 @@ abstract final class MovementFirestoreMapper {
   ///
   /// Reto 2: `deletedAt` no se escribe aquí. Un documento nuevo nace activo y
   /// el borrado lógico lo marca el repositorio con la hora del servidor.
+  ///
+  /// Reto 3: tampoco se escriben `createdAt`, `updatedAt` ni `createdBy`. Los
+  /// agrega el repositorio con `FieldValue.serverTimestamp()` y el `uid` de la
+  /// sesión, y las reglas los verifican. El mapeador no puede fijar la autoría.
   static Map<String, Object?> toMap(Movement movement) {
     return <String, Object?>{
       'title': movement.title,
@@ -42,6 +46,11 @@ abstract final class MovementFirestoreMapper {
       date: _dateOf(data['date']) ?? DateTime.fromMillisecondsSinceEpoch(0),
       // Reto 2: si falta (documentos anteriores al reto), está activo.
       deletedAt: _dateOf(data['deletedAt']),
+      // Reto 3: se conservan tal como los guardó el servidor. Mientras una
+      // escritura está pendiente, el `serverTimestamp` local llega nulo.
+      createdAt: _dateOf(data['createdAt']),
+      updatedAt: _dateOf(data['updatedAt']),
+      createdBy: data['createdBy'] is String ? data['createdBy'] as String : null,
     );
   }
 

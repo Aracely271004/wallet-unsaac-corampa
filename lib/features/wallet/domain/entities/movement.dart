@@ -20,6 +20,9 @@ class Movement extends Equatable {
     required this.type,
     required this.date,
     this.deletedAt,
+    this.createdAt,
+    this.updatedAt,
+    this.createdBy,
   });
 
   final String id;
@@ -35,6 +38,15 @@ class Movement extends Equatable {
   final DateTime? deletedAt;
 
   bool get isDeleted => deletedAt != null;
+
+  /// Reto 3 (Sesión 5): auditoría. Los tres campos los fija el servidor
+  /// (Firestore y sus reglas), no la app; por eso son nulos en un movimiento
+  /// recién creado en el dispositivo y en el modo local.
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  /// Reto 3: `uid` de quien creó el movimiento.
+  final String? createdBy;
 
   bool get isIncome => type == MovementType.income;
 
@@ -59,6 +71,10 @@ class Movement extends Equatable {
       type: type ?? this.type,
       date: date ?? this.date,
       deletedAt: deletedAt ?? this.deletedAt,
+      // Reto 3: la auditoría no se edita; la copia la conserva.
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      createdBy: createdBy,
     );
   }
 
@@ -71,5 +87,8 @@ class Movement extends Equatable {
     type,
     date,
     deletedAt,
+    createdAt,
+    updatedAt,
+    createdBy,
   ];
 }
