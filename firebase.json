@@ -1,1 +1,25 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"wallet-unsaac-corampa","appId":"1:811251917034:android:8d307e9cdbf914ddc6b793","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"wallet-unsaac-corampa","configurations":{"android":"1:811251917034:android:8d307e9cdbf914ddc6b793"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "wallet-unsaac-corampa",
+          "appId": "1:811251917034:android:8d307e9cdbf914ddc6b793",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "wallet-unsaac-corampa",
+          "configurations": {
+            "android": "1:811251917034:android:8d307e9cdbf914ddc6b793"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

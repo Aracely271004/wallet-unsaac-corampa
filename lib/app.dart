@@ -14,6 +14,7 @@ import 'package:wallet_unsaac/features/auth/domain/repositories/auth_repository.
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.dart';
+import 'package:wallet_unsaac/features/wallet/data/repositories/firestore_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
@@ -24,7 +25,8 @@ import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.d
 ///
 /// Aquí se inyectan las dependencias que el resto del árbol necesita:
 /// - `RepositoryProvider<WalletRepository>`: capa de datos disponible para
-///   cualquier pantalla o bloc.
+///   cualquier pantalla o bloc. Sesión 5: Firestore si Firebase está listo;
+///   el repositorio en memoria si la app corre en modo local.
 /// - `RepositoryProvider<AuthRepository>` (Sesión 3): Firebase si está listo;
 ///   el repositorio en memoria si la app corre en modo local.
 /// - `BlocProvider<AuthBloc>` (Sesión 3): gobierna la sesión. Va por encima de
@@ -57,7 +59,8 @@ class WalletApp extends StatelessWidget {
   final ThemeMode initialThemeMode;
 
   /// Permite inyectar otro repositorio (por ejemplo, uno que falla para las
-  /// pruebas y evidencias). Si es nulo se usa el de memoria.
+  /// pruebas y evidencias). Si es nulo se usa Firestore o, en modo local, el
+  /// de memoria.
   final WalletRepository? walletRepository;
 
   /// Sesión 3: permite sustituir la autenticación en las pruebas de widget.
@@ -68,7 +71,11 @@ class WalletApp extends StatelessWidget {
     return MultiRepositoryProvider(
       providers: [
         RepositoryProvider<WalletRepository>(
-          create: (_) => walletRepository ?? InMemoryWalletRepository(),
+          create: (_) =>
+              walletRepository ??
+              (firebaseStatus.isReady
+                  ? FirestoreWalletRepository()
+                  : InMemoryWalletRepository()),
         ),
         RepositoryProvider<AuthRepository>(
           create: (_) =>
@@ -131,6 +138,10 @@ class _WalletViewState extends State<_WalletView> {
       GlobalKey<ScaffoldMessengerState>();
   late final AppRouter _router;
 
+  /// Sesión 5: `true` después de olvidar los movimientos al quedar sin
+  /// sesión. El siguiente acceso, del mismo usuario o de otro, recarga.
+  bool _movementsReset = false;
+
   @override
   void initState() {
     super.initState();
@@ -171,6 +182,24 @@ class _WalletViewState extends State<_WalletView> {
       );
   }
 
+  /// Sesión 5: los movimientos pertenecen al usuario de la sesión. Sin
+  /// sesión, el bloc los olvida y deja de escuchar Firestore; al entrar,
+  /// vuelve a cargar los de `users/{uid}`. Así el usuario B nunca ve, ni por
+  /// un instante, el resumen que quedó en memoria del usuario A.
+  void _syncMovements(AuthState state) {
+    final movements = context.read<MovementsBloc>();
+    switch (state) {
+      case AuthUnauthenticated() when !_movementsReset:
+        _movementsReset = true;
+        movements.add(const MovementsReset());
+      case AuthAuthenticated() when _movementsReset:
+        _movementsReset = false;
+        movements.add(const MovementsStarted());
+      default:
+        break;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ThemeCubit, ThemeState>(
@@ -184,10 +213,17 @@ class _WalletViewState extends State<_WalletView> {
           scaffoldMessengerKey: _messengerKey,
           routerConfig: _router.router,
           builder: (context, child) {
-            return BlocListener<AuthBloc, AuthState>(
-              listenWhen: (previous, current) =>
-                  _messageOf(current) != null && previous != current,
-              listener: (context, state) => _showAuthMessage(state),
+            return MultiBlocListener(
+              listeners: [
+                BlocListener<AuthBloc, AuthState>(
+                  listenWhen: (previous, current) =>
+                      _messageOf(current) != null && previous != current,
+                  listener: (context, state) => _showAuthMessage(state),
+                ),
+                BlocListener<AuthBloc, AuthState>(
+                  listener: (context, state) => _syncMovements(state),
+                ),
+              ],
               child: child ?? const SizedBox.shrink(),
             );
           },

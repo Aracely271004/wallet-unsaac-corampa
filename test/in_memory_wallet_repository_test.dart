@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 
 void main() {
   test('el repositorio en memoria entrega los movimientos de demostración', () async {
@@ -53,5 +54,32 @@ void main() {
       ),
     );
     expect(seed, isEmpty);
+  });
+
+  // Sesión 5, paso 13: el stream local emite el estado inicial y el cambio.
+  test('watchSummary emite el estado inicial y los cambios', () async {
+    final repository = InMemoryWalletRepository(latency: Duration.zero);
+    final events = <WalletSummary>[];
+    final subscription = repository.watchSummary().listen(events.add);
+
+    await Future<void>.delayed(Duration.zero);
+    await repository.addMovement(
+      Movement(
+        id: 'tx-test',
+        title: 'Prueba',
+        category: 'Test',
+        amount: 10,
+        type: MovementType.expense,
+        date: DateTime(2026, 11, 23),
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+    await subscription.cancel();
+    await repository.dispose();
+
+    expect(events, hasLength(2));
+    expect(events.first.movements, hasLength(7));
+    expect(events.last.movements, hasLength(8));
+    expect(events.last.movements.any((m) => m.id == 'tx-test'), isTrue);
   });
 }

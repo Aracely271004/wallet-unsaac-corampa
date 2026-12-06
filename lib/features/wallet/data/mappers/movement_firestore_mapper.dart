@@ -1,0 +1,59 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
+
+/// Sesión 5: traduce entre la entidad de dominio y el documento de Firestore.
+///
+/// Es el único lugar que conoce `Timestamp`: el dominio sigue sin importar
+/// `cloud_firestore`. El `id` no se guarda como campo; es el identificador del
+/// documento (`users/{uid}/transactions/{txId}`).
+abstract final class MovementFirestoreMapper {
+  /// Escribe los cinco campos con el tipo que exigen las reglas.
+  static Map<String, Object?> toMap(Movement movement) {
+    return <String, Object?>{
+      'title': movement.title,
+      'category': movement.category,
+      'amount': movement.amount,
+      'type': movement.type.name,
+      'date': Timestamp.fromDate(movement.date),
+    };
+  }
+
+  /// Reconstruye el movimiento. Es tolerante: un documento incompleto o
+  /// antiguo usa valores seguros en lugar de romper toda la lista.
+  static Movement fromMap(String id, Map<String, dynamic> data) {
+    final title = data['title'];
+    final category = data['category'];
+    final amount = data['amount'];
+    return Movement(
+      id: id,
+      title: title is String && title.trim().isNotEmpty
+          ? title.trim()
+          : 'Sin título',
+      category: category is String && category.trim().isNotEmpty
+          ? category.trim()
+          : 'Sin categoría',
+      amount: amount is num ? amount.toDouble() : 0,
+      type: data['type'] == MovementType.income.name
+          ? MovementType.income
+          : MovementType.expense,
+      date: _dateOf(data['date']) ?? DateTime.fromMillisecondsSinceEpoch(0),
+    );
+  }
+
+  /// El `id` sale del documento, no de un campo: siempre coincide con la ruta.
+  static Movement fromSnapshot(
+    DocumentSnapshot<Map<String, dynamic>> snapshot,
+  ) {
+    final data = snapshot.data();
+    if (data == null) {
+      throw StateError('El documento ${snapshot.id} no tiene datos.');
+    }
+    return fromMap(snapshot.id, data);
+  }
+
+  static DateTime? _dateOf(Object? raw) {
+    if (raw is Timestamp) return raw.toDate();
+    if (raw is String) return DateTime.tryParse(raw);
+    return null;
+  }
+}

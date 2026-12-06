@@ -26,7 +26,8 @@ class FirebaseStatus {
 
   String get hint => switch (state) {
     FirebaseState.ready =>
-      'firebase_core se inicializó correctamente antes de runApp.',
+      'Auth y Cloud Firestore activos: tus movimientos se guardan en '
+          'users/{uid}/transactions.',
     FirebaseState.notConfigured =>
       'Ejecuta flutterfire configure y vuelve a compilar. '
           'Mientras tanto, la app usa datos de demostración.',

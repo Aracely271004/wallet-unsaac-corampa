@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
+import 'package:wallet_unsaac/features/wallet/domain/failures/wallet_failure.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
@@ -9,6 +12,10 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 /// Recibe intenciones ([MovementsEvent]), consulta el repositorio y emite
 /// estados ([MovementsState]). No conoce widgets, `BuildContext` ni Firebase:
 /// esa separación permite probarlo con `blocTest` en milisegundos.
+///
+/// Sesión 5: después de la primera carga, el bloc escucha
+/// `repository.watchSummary()`. Así un cambio hecho en otro dispositivo (o
+/// directamente en Firestore) llega a la lista sin recargar.
 class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     MovementsBloc({required this._repository})
     : super(const MovementsInitial()) {
@@ -18,9 +25,24 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     on<MovementUpdated>(_onUpdated);
     on<MovementsCleared>(_onCleared);
     on<MovementsFilterChanged>(_onFilterChanged);
+    on<MovementsReset>(_onReset);
+    on<MovementsSummaryChanged>(_onSummaryChanged);
+    on<MovementsSyncFailed>(_onSyncFailed);
   }
 
   final WalletRepository _repository;
+
+  /// Sesión 5: suscripción a `watchSummary`.
+  StreamSubscription<WalletSummary>? _subscription;
+
+  /// Sesión 5: operaciones en curso. Mientras haya alguna, las emisiones del
+  /// stream se ignoran: el resultado de la operación ya trae ese cambio, y así
+  /// el stream no intercala estados a mitad de un guardado.
+  int _inFlight = 0;
+
+  /// Sesión 5: cambia en cada [MovementsReset]. Un resultado que llega después
+  /// de cerrar sesión pertenece a la sesión anterior y se descarta.
+  int _generation = 0;
 
   /// Mensajes estables que la interfaz puede mostrar tal cual. Al vivir en el
   /// bloc, las pruebas verifican el texto sin duplicarlo.
@@ -32,6 +54,8 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
   static const String clearFailureMessage = 'No se pudo vaciar el historial.';
   static const String updateFailureMessage =
       'No se pudo actualizar el movimiento.';
+  static const String syncFailureMessage =
+      'No se pudieron sincronizar los movimientos.';
 
   Future<void> _onStarted(
     MovementsStarted event,
@@ -40,6 +64,71 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     if (emit.isDone) return;
     emit(const MovementsLoading());
     await _execute(emit, loadFailureMessage, _repository.loadSummary);
+    // Sesión 5: solo se escucha el stream si la carga funcionó; si falló, el
+    // usuario reintenta con otro MovementsStarted.
+    if (!emit.isDone && !isClosed && state is MovementsReady) _subscribe();
+  }
+
+  /// Sesión 5: (re)inicia la escucha de `watchSummary`.
+  void _subscribe() {
+    unawaited(_subscription?.cancel());
+    _subscription = _repository.watchSummary().listen(
+      (summary) {
+        if (!isClosed) add(MovementsSummaryChanged(summary));
+      },
+      onError: (Object error) {
+        if (isClosed) return;
+        add(
+          MovementsSyncFailed(
+            error is WalletFailure ? error.message : syncFailureMessage,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _cancelSubscription() async {
+    final subscription = _subscription;
+    _subscription = null;
+    await subscription?.cancel();
+  }
+
+  /// Sesión 5: la sesión terminó; se olvida el resumen sin tocar los datos.
+  Future<void> _onReset(
+    MovementsReset event,
+    Emitter<MovementsState> emit,
+  ) async {
+    _generation++;
+    await _cancelSubscription();
+    if (emit.isDone) return;
+    emit(const MovementsInitial());
+  }
+
+  /// Sesión 5: un resumen nuevo del stream. Conserva el filtro y el indicador
+  /// de guardado; si no hay lista visible o hay una operación en curso, se
+  /// ignora. Si el resumen es igual al actual, el estado no cambia.
+  void _onSummaryChanged(
+    MovementsSummaryChanged event,
+    Emitter<MovementsState> emit,
+  ) {
+    final current = state;
+    if (_inFlight > 0 || current is! MovementsReady) return;
+    emit(current.copyWith(summary: event.summary));
+  }
+
+  /// Sesión 5: el stream falló. Igual que en el Reto 3 de la Sesión 2, se
+  /// emite el fallo para el SnackBar y se vuelve a la lista visible.
+  void _onSyncFailed(MovementsSyncFailed event, Emitter<MovementsState> emit) {
+    final current = state;
+    if (current is! MovementsReady) return;
+    emit(MovementsFailure(event.message));
+    emit(current.copyWith(isSaving: false));
+  }
+
+  @override
+  Future<void> close() async {
+    await _cancelSubscription();
+    return super.close();
   }
 
   /// Reto 2: si la lista ya está visible, primero se emite una copia con
@@ -108,9 +197,11 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     Future<WalletSummary> Function() operation,
   ) async {
     if (emit.isDone) return;
+    final generation = _generation;
+    _inFlight++;
     try {
       final summary = await operation();
-      if (emit.isDone) return;
+      if (emit.isDone || generation != _generation) return;
       // Reto 2: se parte del estado actual (leído después del await) para
       // conservar lo que no es el resumen y apagar el indicador de guardado.
       // Reto 4: así también se conserva el filtro al agregar o eliminar.
@@ -121,7 +212,7 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
             : MovementsReady(summary),
       );
     } on Exception {
-      if (emit.isDone) return;
+      if (emit.isDone || generation != _generation) return;
       final current = state;
       emit(MovementsFailure(failureMessage));
       // Reto 3: si la lista ya estaba visible (alta, baja, edición o
@@ -131,6 +222,8 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
       if (current is MovementsReady) {
         emit(current.copyWith(isSaving: false));
       }
+    } finally {
+      _inFlight--;
     }
   }
 }

@@ -134,6 +134,10 @@ class _FailingRepository implements WalletRepository {
     throw Exception('Servicio no disponible');
   }
 
+  /// Sesión 5: nunca emite; los fallos se prueban con las operaciones.
+  @override
+  Stream<WalletSummary> watchSummary() => const Stream<WalletSummary>.empty();
+
   @override
   Future<WalletSummary> addMovement(Movement movement) async {
     throw Exception('Servicio no disponible');

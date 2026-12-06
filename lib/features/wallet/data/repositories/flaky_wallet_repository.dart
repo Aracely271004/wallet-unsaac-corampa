@@ -41,6 +41,10 @@ class FlakyWalletRepository implements WalletRepository {
     return _delegate.loadSummary();
   }
 
+  /// Sesión 5: el stream no falla; el error simulado es solo de la carga.
+  @override
+  Stream<WalletSummary> watchSummary() => _delegate.watchSummary();
+
   @override
   Future<WalletSummary> addMovement(Movement movement) =>
       _delegate.addMovement(movement);

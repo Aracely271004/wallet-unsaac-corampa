@@ -8,12 +8,21 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dar
 /// memoria; en la Sesión 5 se sustituirá por Firestore sin tocar la interfaz.
 ///
 /// Cada operación devuelve el resumen actualizado. Esa decisión mantiene al
-/// bloc libre de cálculos y permite probar el repositorio por separado. En la
-/// Sesión 5 el contrato pasará a exponer un `Stream<WalletSummary>`; el bloc
-/// absorberá ese cambio en un solo punto.
+/// bloc libre de cálculos y permite probar el repositorio por separado.
+///
+/// Sesión 5: el contrato expone además [watchSummary], un
+/// `Stream<WalletSummary>`. Con Firestore se alimenta de `snapshots()`; en
+/// memoria, de un `StreamController`. El bloc lo consume en un solo punto.
 abstract interface class WalletRepository {
-  /// Lee el resumen completo de la billetera.
+  /// Lee el resumen completo de la billetera (lectura puntual).
   Future<WalletSummary> loadSummary();
+
+  /// Sesión 5: emite el resumen actual y luego uno nuevo después de cada
+  /// cambio, venga de esta app o de otro dispositivo.
+  ///
+  /// Si falla, el error llega como `WalletFailure` con un mensaje apto para
+  /// mostrarse.
+  Stream<WalletSummary> watchSummary();
 
   /// Registra un movimiento y devuelve el resumen resultante.
   Future<WalletSummary> addMovement(Movement movement);

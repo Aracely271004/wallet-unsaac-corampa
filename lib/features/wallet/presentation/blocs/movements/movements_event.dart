@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_filter.dart';
 
 /// Intenciones que la interfaz puede enviar al [MovementsBloc].
@@ -63,4 +64,32 @@ final class MovementsFilterChanged extends MovementsEvent {
 /// Pide vaciar el historial de movimientos.
 final class MovementsCleared extends MovementsEvent {
   const MovementsCleared();
+}
+
+/// Sesión 5: la sesión terminó. El bloc olvida el resumen y deja de escuchar
+/// el stream, sin tocar el repositorio: los datos de un usuario no quedan en
+/// memoria para el siguiente.
+final class MovementsReset extends MovementsEvent {
+  const MovementsReset();
+}
+
+/// Sesión 5: el stream del repositorio (`watchSummary`) emitió un resumen.
+/// Lo agrega el propio bloc; la interfaz no lo envía.
+final class MovementsSummaryChanged extends MovementsEvent {
+  const MovementsSummaryChanged(this.summary);
+
+  final WalletSummary summary;
+
+  @override
+  List<Object?> get props => [summary];
+}
+
+/// Sesión 5: el stream del repositorio falló; [message] ya es comprensible.
+final class MovementsSyncFailed extends MovementsEvent {
+  const MovementsSyncFailed(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
 }
