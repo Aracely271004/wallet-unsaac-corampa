@@ -1,13 +1,21 @@
-# Wallet UNSAAC — Sesión 5: Cloud Firestore (base de D3)
+# Wallet UNSAAC — Sesión 6: CRUD reactivo y estados de interfaz (cierre de D3)
 
 Aplicativo de finanzas personales del curso **Desarrollo de Software II
 (IF616BIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
 de la UNSAAC.
 
 Autora: **Aracely Fiorela Corampa Palacios** (código 222067).
-Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-05` · ramas
-de los retos de la Sesión 5: `s05-reto-1` … `s05-reto-3` (Sesión 4:
-`s04-reto-N`; Sesión 3: `s03-reto-N`; Sesión 2: `reto-1` … `reto-4`).
+Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-06` · ramas
+de los retos de la Sesión 6: `s06-reto-1` … `s06-reto-3` (Sesión 5:
+`s05-reto-N`; Sesión 4: `s04-reto-N`; Sesión 3: `s03-reto-N`; Sesión 2:
+`reto-1` … `reto-4`).
+
+**Sesión 6 (miércoles 25 de noviembre de 2026):** la billetera tiene CRUD
+completo. «Nueva transacción» y el lápiz de cada fila abren el mismo
+formulario validado; eliminar pide confirmación; la pantalla usa
+`BlocConsumer` y `BlocSelector`, una lista con `ListView.builder` y claves
+estables, y estados de carga, vacío, datos y error que se distinguen. Los
+botones de demostración desaparecen. Con esto se cierra **D3**.
 
 **Sesión 5 (lunes 23 de noviembre de 2026):** los movimientos dejan la memoria
 y pasan a Cloud Firestore, en una subcolección por usuario
@@ -43,7 +51,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.12.2 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | +157: All tests passed! (134 de las Sesiones 1–4 y 23 de Firestore) |
+| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 184 pruebas: 157 de las Sesiones 1–5 y 27 de la Sesión 6) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
@@ -156,20 +164,25 @@ firebase.json · .firebaserc        # despliegue con firebase deploy
         └── presentation/
             ├── blocs/movements/
             │   ├── movement_filter.dart   # Reto 4: all · income · expense
+            │   ├── movement_search.dart   # S6 · Reto 2: búsqueda
             │   ├── movements_event.dart   # jerarquía sellada de intenciones
             │   ├── movements_state.dart   # jerarquía sellada de estados
             │   └── movements_bloc.dart    # un manejador por evento
             ├── cubit/                     # PrivacyCubit (Reto 2, Sesión 1)
+            │                              # TrashCubit (S6 · Reto 3)
             ├── pages/
-            │   └── wallet_home_page.dart  # BlocListener + BlocBuilder + switch
+            │   ├── wallet_home_page.dart  # S6: BlocConsumer + BlocSelector
+            │   ├── movement_detail_page.dart
+            │   └── trash_page.dart        # S6 · Reto 3: papelera
             └── widgets/
                 ├── balance_card.dart
-                ├── edit_movement_dialog.dart  # Reto 1
+                ├── movement_form_sheet.dart   # S6: alta y edición
                 ├── firebase_status_card.dart
                 ├── movement_tile.dart         # acciones editar y eliminar
                 └── seed_color_sheet.dart
 test/
 ├── support/movements_fixtures.dart   # semilla determinista compartida
+├── support/movement_form_helpers.dart # S6: formulario y confirmación
 ├── movements_bloc_test.dart          # 9 pruebas del taller
 ├── movements_state_test.dart         # 5 pruebas de igualdad
 └── reto1_… reto4_….dart              # pruebas de cada reto
@@ -186,6 +199,106 @@ presentation → domain ← data
 - `domain` no importa Flutter, Firebase ni HTTP.
 
 El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
+
+## CRUD reactivo y estados de interfaz (Sesión 6 · cierre de D3)
+
+### Flujo
+
+La pantalla no modifica la lista: envía un evento y escucha el estado.
+
+| Operación | Evento | Repositorio | En la interfaz |
+|---|---|---|---|
+| Crear | `MovementAdded` | `addMovement` | Botón flotante «Nueva transacción» → formulario. |
+| Leer | `MovementsStarted` | `loadSummary` + `watchSummary` | Carga, luego la lista; cambios externos llegan por el stream. |
+| Actualizar | `MovementUpdated` | `updateMovement` | Lápiz de la fila → el mismo formulario con los datos. |
+| Eliminar | `MovementRemoved` | `softDelete` (borrado lógico, S5) | Tacho → diálogo «¿Eliminar movimiento?» → «Eliminar». |
+| Restaurar (Reto 3) | — (`TrashCubit`) | `restoreMovement` | Menú ⋮ › Papelera → «Restaurar». |
+
+`updateMovement` y `MovementUpdated` existen desde el Reto 1 de la Sesión 2, y
+el bloc escucha `watchSummary()` desde la Sesión 5 (con una suscripción
+propia en lugar de `emit.forEach`, para poder olvidar los datos al cerrar
+sesión y no intercalar el stream con una escritura en curso).
+
+### Pantalla
+
+- **`BlocConsumer`**: el `listener` muestra un SnackBar con «Reintentar» cuando
+  aparece un `MovementsFailure` nuevo; el `builder` pinta el estado.
+  `buildWhen` evita que un fallo de escritura reemplace la lista por la vista
+  de error.
+- **`BlocSelector`**: la tarjeta de saldo se reconstruye solo cuando cambia el
+  `WalletSummary`; también el botón flotante, que solo depende de `isSaving`.
+- **Saldo en el dominio**: `WalletSummary.income`, `expenses` y `balance`; la
+  pantalla solo los pinta.
+- **`ListView.builder`**: las filas de movimientos se construyen con
+  `ListView.builder` (clave `movements_list`), cada una con
+  `ValueKey('movement_<id>')`. La clave es el id, nunca el índice. Como en la
+  guía, va dentro de la lista de la pantalla con `shrinkWrap` y
+  `NeverScrollableScrollPhysics`, porque arriba están el saldo, la búsqueda y
+  el filtro.
+
+| Estado | Qué muestra |
+|---|---|
+| `MovementsInitial` / `MovementsLoading` | Indicador de carga (no una lista vacía). |
+| `MovementsReady` con movimientos | Saldo, búsqueda, filtro y lista. |
+| `MovementsReady` vacío | «Todavía no registraste movimientos.» y «Registrar mi primer movimiento». Vacío no es error. |
+| `MovementsFailure` (carga) | Mensaje, «Revisa la conexión…» y «Reintentar». |
+| `MovementsFailure` (escritura) | SnackBar; la lista sigue visible. |
+
+### Formulario (`movement_form_sheet.dart`)
+
+Hoja modal (`showModalBottomSheet`, `isScrollControlled`, sube con el
+teclado) que devuelve un `Movement` o `null`; no conoce el bloc. Valida título
+(1 a 120), categoría (1 a 60), monto (> 0 y ≤ 1 000 000, acepta coma o punto),
+tipo (`SegmentedButton`) y fecha (`showDatePicker`). Los límites son los de
+`firestore.rules`, que vuelven a validar en el servidor. Al editar usa
+`copyWith`: se conservan el id, la auditoría y `deletedAt`.
+
+### Retos de la Sesión 6
+
+| Reto | Decisión principal | Pruebas |
+|---|---|---|
+| 1 · Actualización optimista | `MovementsBloc(optimistic: true)` en la app: alta, edición y baja cambian la lista al instante con `isSaving: true` («Guardando…») como estado de sincronización. Si el repositorio falla, el bloc emite el error y **vuelve al resumen anterior**: la interfaz nunca se queda con un dato que el servidor no aceptó. Mientras hay una escritura en curso el stream se ignora. Las pruebas de las Sesiones 2–5 usan el modo pesimista (`optimistic: false`, el del taller). | `s06_reto1_optimista_test.dart` (5) |
+| 2 · Búsqueda y filtro | Campo de búsqueda por título o categoría (ignora mayúsculas y tildes) combinado con el filtro por tipo de la Sesión 2 (`SegmentedButton`, el equivalente Material 3 de un grupo de `ChoiceChip`). Es un filtro de presentación: no consulta el repositorio ni cambia el saldo. **Índice:** la búsqueda se hace en el cliente, porque Firestore no busca subcadenas; si el filtro por tipo se llevara al servidor, usaría el índice compuesto `type` ASC + `date` DESC ya declarado. El estado vacío de la billetera tiene prioridad: un filtro nunca lo oculta. | `s06_reto2_busqueda_test.dart` (6) |
+| 3 · Papelera y restauración | `deletedAt` existe desde el Reto 2 de la Sesión 5. Nueva ruta privada `/trash` (menú ⋮ › Papelera) con un `TrashCubit` que lee `loadTrash()` y llama a `restoreMovement(id)`, que vuelve `deletedAt` a nulo (las reglas lo permiten y exigen `updatedAt == request.time`). La billetera recibe el movimiento por el stream, con su mismo id. | `s06_reto3_papelera_test.dart` (9) |
+
+### Pruebas de la Sesión 6
+
+| Archivo | N.º | Qué verifica |
+|---|---|---|
+| `movements_bloc_test.dart` | +1 | `MovementUpdated` emite el resumen con el movimiento actualizado. |
+| `movement_form_test.dart` | 6 | Estado vacío con acción, alta desde el formulario, validación (título vacío, monto 0, negativo o texto), edición, confirmación de eliminación y claves por id. |
+| `s06_reto1_…` · `s06_reto2_…` · `s06_reto3_…` | 20 | Retos. |
+
+Cuatro archivos de pruebas anteriores se adaptaron porque la interfaz cambió a
+propósito: `reto1_edicion_test.dart` (el formulario reemplaza al diálogo de
+edición), `reto3_error_visible_test.dart` (el alta usa el formulario y la baja
+pide confirmación), y `widget_test.dart` y `reto4_filtro_test.dart` (ahora hay
+un `ListView` anidado: se desplaza el de la pantalla con
+`find.byType(ListView).first`). Los pasos repetidos están en
+`test/support/movement_form_helpers.dart`.
+
+### Reglas verificadas (paso 15)
+
+Las reglas no cambiaron en esta sesión; la verificación con dos usuarios de la
+Sesión 5 sigue vigente (A lee lo suyo → autorizado; B lee lo de A →
+rechazado; monto negativo → rechazado; eliminar lo propio → autorizado; sin
+sesión → rechazado). Falta registrar el caso de **tipo desconocido**
+(`type: "otro"`) en el simulador.
+
+### Lista de D3
+
+| N.º | Verificación | Cumple |
+|---|---|---|
+| 1 | CRUD por usuario. | ☐ |
+| 2 | Reglas verificadas. | ☐ |
+| 3 | Estados de carga, vacío y error. | ✔ |
+| 4 | Formulario validado. | ✔ |
+| 5 | Eliminación con confirmación. | ✔ |
+| 6 | Saldo en dominio. | ✔ |
+| 7 | Lista con claves. | ✔ |
+| 8 | Pruebas de bloc y widget. | ✔ |
+| 9 | `flutter analyze` y pruebas en verde. | ☐ |
+| 10 | README y evidencias. | ☐ |
 
 ## Persistencia en Cloud Firestore (Sesión 5 · base de D3)
 
@@ -603,7 +716,7 @@ Decisiones del flujo:
 
 | Reto | Decisión principal | Archivos | Pruebas |
 |---|---|---|---|
-| 1 · Edición | `Movement.copyWith` **no** recibe `id`, así el movimiento no se convierte en otro. `updateMovement` reemplaza por índice (conserva la posición) y, si el `id` no existe, no agrega nada: es idempotente como `removeMovement`. El formulario solo devuelve la copia; la pantalla envía `MovementUpdated`. | `movement.dart`, `wallet_repository.dart`, `in_memory_wallet_repository.dart`, `movements_event.dart`, `movements_bloc.dart`, `edit_movement_dialog.dart`, `movement_tile.dart` | `test/reto1_edicion_test.dart` (7) |
+| 1 · Edición | `Movement.copyWith` **no** recibe `id`, así el movimiento no se convierte en otro. `updateMovement` reemplaza por índice (conserva la posición) y, si el `id` no existe, no agrega nada: es idempotente como `removeMovement`. El formulario solo devuelve la copia; la pantalla envía `MovementUpdated`. | `movement.dart`, `wallet_repository.dart`, `in_memory_wallet_repository.dart`, `movements_event.dart`, `movements_bloc.dart`, `edit_movement_dialog.dart` (reemplazado en la Sesión 6 por `movement_form_sheet.dart`), `movement_tile.dart` | `test/reto1_edicion_test.dart` (7) |
 | 2 · Guardado visible | `isSaving` vive dentro de `MovementsReady` (está en `props`), así la lista no desaparece. Tras guardar se emite `copyWith(summary: …, isSaving: false)` leyendo el estado **después** del `await`. Los botones se deshabilitan mientras se guarda para evitar altas duplicadas. Si el alta falla se emite `MovementsFailure` (mismo contrato del taller) y, desde el Reto 3, se vuelve a la lista. | `movements_state.dart`, `movements_bloc.dart`, `wallet_home_page.dart` | `test/reto2_guardado_test.dart` (6) |
 | 3 · Error visible | El bloc emite `MovementsFailure` y, si antes había lista, vuelve a `MovementsReady` con `isSaving: false`. El `BlocListener` muestra un `SnackBar` con «Reintentar» (`MovementsStarted`) solo para fallos nuevos que no vienen de la carga inicial; el `BlocBuilder` usa `buildWhen` para no cambiar la lista por la vista de error. `WalletApp` recibe `walletRepository` para probar el fallo sin red ni Firebase. | `movements_bloc.dart`, `wallet_home_page.dart`, `app.dart` | `test/reto3_error_visible_test.dart` (5, con 3 de widget) |
 | 4 · Filtro | `MovementFilter` pertenece a la presentación, no a `WalletSummary`. `visibleMovements` aplica el filtro; el saldo no cambia. El filtro se conserva al agregar porque `_execute` copia el estado actual. `buildWhen` evita reconstruir la tarjeta de saldo si solo cambió el filtro y un `BlocSelector` reconstruye solo la lista. | `movement_filter.dart`, `movements_state.dart`, `movements_event.dart`, `movements_bloc.dart`, `wallet_home_page.dart` | `test/reto4_filtro_test.dart` (6, con 1 de widget) |
