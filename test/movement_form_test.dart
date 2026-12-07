@@ -120,6 +120,11 @@ void main() {
 
     expect(find.text('Sueldo de noviembre'), findsOneWidget);
     expect(find.text('Sueldo de prácticas'), findsNothing);
+        expect(find.text('Sueldo de noviembre'), findsOneWidget);
+    expect(find.text('Sueldo de prácticas'), findsNothing);
+    // El lápiz quedó más abajo: se vuelve arriba para ver el contador.
+    await tester.drag(find.byType(ListView).first, const Offset(0, 1000));
+    await tester.pumpAndSettle();
     expect(find.text('2 registros'), findsOneWidget);
   });
 
