@@ -109,8 +109,11 @@ class WalletApp extends StatelessWidget {
           BlocProvider<MovementsBloc>(
             lazy: false,
             create: (context) =>
-                MovementsBloc(repository: context.read<WalletRepository>())
-                  ..add(const MovementsStarted()),
+                MovementsBloc(
+                  repository: context.read<WalletRepository>(),
+                  // Reto 1 (Sesión 6): actualización optimista con rollback.
+                  optimistic: true,
+                )..add(const MovementsStarted()),
           ),
         ],
         child: _WalletView(firebaseStatus: firebaseStatus),

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/domain/failures/wallet_failure.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
@@ -17,7 +18,7 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 /// `repository.watchSummary()`. Así un cambio hecho en otro dispositivo (o
 /// directamente en Firestore) llega a la lista sin recargar.
 class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
-    MovementsBloc({required this._repository})
+    MovementsBloc({required this._repository, this.optimistic = false})
     : super(const MovementsInitial()) {
     on<MovementsStarted>(_onStarted);
     on<MovementAdded>(_onAdded);
@@ -31,6 +32,15 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
   }
 
   final WalletRepository _repository;
+
+  /// Reto 1 (Sesión 6): estrategia de escritura.
+  ///
+  /// - `false` (pesimista, la del taller): la lista cambia cuando el
+  ///   repositorio confirma. Las pruebas de las Sesiones 2 a 5 usan este modo.
+  /// - `true` (optimista, la de la app): la lista cambia en cuanto el usuario
+  ///   guarda, con `isSaving: true` como estado de sincronización. Si el
+  ///   repositorio falla, se vuelve al resumen anterior (rollback).
+  final bool optimistic;
 
   /// Sesión 5: suscripción a `watchSummary`.
   StreamSubscription<WalletSummary>? _subscription;
@@ -133,24 +143,35 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
 
   /// Reto 2: si la lista ya está visible, primero se emite una copia con
   /// `isSaving: true` para que el usuario vea que el botón respondió.
+  /// Reto 1 (Sesión 6): en modo optimista esa copia ya trae el movimiento.
   Future<void> _onAdded(MovementAdded event, Emitter<MovementsState> emit) {
-    final current = state;
-    if (current is MovementsReady) {
-      emit(current.copyWith(isSaving: true));
-    }
+    final rollback = _applyOptimistic(
+      emit,
+      (movements) => [...movements, event.movement],
+    );
     return _execute(
       emit,
       addFailureMessage,
       () => _repository.addMovement(event.movement),
+      rollback: rollback,
     );
   }
 
   Future<void> _onRemoved(MovementRemoved event, Emitter<MovementsState> emit) {
+    final rollback = optimistic
+        ? _applyOptimistic(
+            emit,
+            (movements) => movements
+                .where((movement) => movement.id != event.movementId)
+                .toList(),
+          )
+        : null;
     return _execute(
       emit,
       removeFailureMessage,
       // Reto 2 (Sesión 5): borrado lógico; el movimiento va a la papelera.
       () => _repository.softDelete(event.movementId),
+      rollback: rollback,
     );
   }
 
@@ -160,11 +181,49 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     MovementUpdated event,
     Emitter<MovementsState> emit,
   ) {
+    final rollback = optimistic
+        ? _applyOptimistic(
+            emit,
+            (movements) => [
+              for (final movement in movements)
+                movement.id == event.movement.id ? event.movement : movement,
+            ],
+          )
+        : null;
     return _execute(
       emit,
       updateFailureMessage,
       () => _repository.updateMovement(event.movement),
+      rollback: rollback,
     );
+  }
+
+  /// Reto 1 (Sesión 6): si la lista está visible, emite el cambio antes de
+  /// llamar al repositorio y devuelve el resumen anterior para el rollback.
+  ///
+  /// En modo pesimista solo enciende `isSaving` (comportamiento del alta desde
+  /// la Sesión 2) y no hay nada que revertir.
+  WalletSummary? _applyOptimistic(
+    Emitter<MovementsState> emit,
+    List<Movement> Function(List<Movement> movements) change,
+  ) {
+    final current = state;
+    if (current is! MovementsReady) return null;
+    if (!optimistic) {
+      emit(current.copyWith(isSaving: true));
+      return null;
+    }
+    emit(
+      current.copyWith(
+        summary: WalletSummary(
+          movements: List<Movement>.unmodifiable(
+            change(current.summary.movements),
+          ),
+        ),
+        isSaving: true,
+      ),
+    );
+    return current.summary;
   }
 
   Future<void> _onCleared(
@@ -195,8 +254,9 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
   Future<void> _execute(
     Emitter<MovementsState> emit,
     String failureMessage,
-    Future<WalletSummary> Function() operation,
-  ) async {
+    Future<WalletSummary> Function() operation, {
+    WalletSummary? rollback,
+  }) async {
     if (emit.isDone) return;
     final generation = _generation;
     _inFlight++;
@@ -220,8 +280,15 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
       // limpieza), se vuelve a ella. El `BlocListener` de la pantalla ya
       // recibió el fallo y muestra el SnackBar; el estado regresa a Ready para
       // que la lista no se pierda y el indicador de guardado se apague.
+      // Reto 1 (Sesión 6): en modo optimista se revierte al resumen anterior;
+      // la interfaz no se queda con un dato que el servidor no aceptó.
       if (current is MovementsReady) {
-        emit(current.copyWith(isSaving: false));
+        emit(
+          current.copyWith(
+            summary: rollback ?? current.summary,
+            isSaving: false,
+          ),
+        );
       }
     } finally {
       _inFlight--;
