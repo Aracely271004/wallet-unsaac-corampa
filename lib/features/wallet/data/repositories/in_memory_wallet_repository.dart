@@ -86,6 +86,18 @@ class InMemoryWalletRepository implements WalletRepository {
     return _publish();
   }
 
+  /// Reto 3 (Sesión 6): el movimiento vuelve a estar activo y el stream lo
+  /// avisa, así la billetera lo muestra sin recargar.
+  @override
+  Future<WalletSummary> restoreMovement(String movementId) async {
+    await _simulateNetwork();
+    final index = _movements.indexWhere((item) => item.id == movementId);
+    if (index != -1 && _movements[index].isDeleted) {
+      _movements[index] = _movements[index].restored();
+    }
+    return _publish();
+  }
+
   @override
   Future<List<Movement>> loadTrash() async {
     await _simulateNetwork();

@@ -163,6 +163,22 @@ class FirestoreWalletRepository implements WalletRepository {
     return loadSummary();
   });
 
+  /// Reto 3 (Sesión 6): restaurar es volver `deletedAt` a nulo. Las reglas lo
+  /// permiten (`deletedAt == null`) y exigen `updatedAt == request.time`.
+  @override
+  Future<WalletSummary> restoreMovement(String movementId) => _guard(() async {
+    final uid = await _uid();
+    try {
+      await _transactions(uid).doc(movementId).update(<String, Object?>{
+        'deletedAt': null,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } on FirebaseException catch (error) {
+      if (error.code != 'not-found') rethrow;
+    }
+    return loadSummary();
+  });
+
   /// Reto 2: la papelera se reconstruye desde los mismos documentos.
   @override
   Future<List<Movement>> loadTrash() => _guard(() async {

@@ -15,6 +15,7 @@ import 'package:wallet_unsaac/features/settings/presentation/pages/settings_page
 import 'package:wallet_unsaac/features/settings/presentation/pages/settings_section_page.dart';
 import 'package:wallet_unsaac/features/settings/presentation/settings_section.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/pages/movement_detail_page.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/pages/trash_page.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/pages/wallet_home_page.dart';
 
 /// Configuración declarativa de rutas y guardián de sesión.
@@ -133,6 +134,13 @@ class AppRouter {
         name: AppRoutes.movementDetailName,
         builder: (context, state) =>
             MovementDetailPage(id: state.pathParameters['id'] ?? ''),
+      ),
+      // Sesión 6 · Reto 3: la papelera también queda fuera del shell; el
+      // guardián la protege igual que cualquier ruta privada.
+      GoRoute(
+        path: AppRoutes.trash,
+        name: AppRoutes.trashName,
+        builder: (context, state) => const TrashPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>

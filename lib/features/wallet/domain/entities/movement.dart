@@ -39,6 +39,21 @@ class Movement extends Equatable {
 
   bool get isDeleted => deletedAt != null;
 
+  /// Reto 3 (Sesión 6): copia activa del movimiento, con el mismo `id`.
+  /// `copyWith` no puede volver `deletedAt` a nulo; por eso existe este
+  /// método explícito.
+  Movement restored() => Movement(
+    id: id,
+    title: title,
+    category: category,
+    amount: amount,
+    type: type,
+    date: date,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    createdBy: createdBy,
+  );
+
   /// Reto 3 (Sesión 5): auditoría. Los tres campos los fija el servidor
   /// (Firestore y sus reglas), no la app; por eso son nulos en un movimiento
   /// recién creado en el dispositivo y en el modo local.

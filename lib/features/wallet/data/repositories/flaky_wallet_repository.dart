@@ -65,6 +65,10 @@ class FlakyWalletRepository implements WalletRepository {
   Future<List<Movement>> loadTrash() => _delegate.loadTrash();
 
   @override
+  Future<WalletSummary> restoreMovement(String movementId) =>
+      _delegate.restoreMovement(movementId);
+
+  @override
   Future<WalletSummary> updateMovement(Movement movement) =>
       _delegate.updateMovement(movement);
 

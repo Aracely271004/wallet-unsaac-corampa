@@ -48,6 +48,12 @@ abstract interface class WalletRepository {
   /// Reto 2 (Sesión 5): movimientos con borrado lógico (la papelera).
   Future<List<Movement>> loadTrash();
 
+  /// Reto 3 (Sesión 6): saca un movimiento de la papelera (borra `deletedAt`)
+  /// y devuelve el resumen, que vuelve a incluirlo con el mismo `id`.
+  ///
+  /// Si el movimiento no existe o ya está activo, la operación no falla.
+  Future<WalletSummary> restoreMovement(String movementId);
+
   /// Reto 1: reemplaza el movimiento que tiene el mismo `id` y devuelve el
   /// resumen resultante. El movimiento conserva su posición en la lista.
   ///

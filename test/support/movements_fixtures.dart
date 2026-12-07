@@ -73,6 +73,10 @@ class FailingRepository implements WalletRepository {
       throw Exception('Servicio no disponible');
 
   @override
+  Future<WalletSummary> restoreMovement(String movementId) async =>
+      throw Exception('Servicio no disponible');
+
+  @override
   Future<WalletSummary> updateMovement(Movement movement) async =>
       throw Exception('Servicio no disponible');
 

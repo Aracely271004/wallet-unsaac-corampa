@@ -141,9 +141,16 @@ class WalletHomePage extends StatelessWidget {
             tooltip: 'Más opciones',
             onSelected: (value) => switch (value) {
               'logout' => _confirmLogout(context),
+              // Reto 3 (Sesión 6): la papelera es una ruta privada.
+              'trash' => context.pushNamed(AppRoutes.trashName),
               _ => _confirmClear(context),
             },
             itemBuilder: (context) => const [
+              PopupMenuItem<String>(
+                key: Key('wallet_trash'),
+                value: 'trash',
+                child: Text('Papelera'),
+              ),
               PopupMenuItem<String>(
                 value: 'clear',
                 child: Text('Vaciar historial'),
@@ -261,7 +268,9 @@ class WalletHomePage extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('¿Eliminar movimiento?'),
         content: Text(
-          '«${movement.title}» dejará de aparecer en tu lista y en el saldo.',
+          // Reto 3 (Sesión 6): es un borrado lógico; se puede deshacer.
+          '«${movement.title}» irá a la papelera y dejará de contar en el '
+          'saldo. Puedes restaurarlo desde el menú ⋮ › Papelera.',
         ),
         actions: [
           TextButton(

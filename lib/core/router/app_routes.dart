@@ -10,6 +10,9 @@ abstract final class AppRoutes {
   static const String profile = '/profile';
   static const String movementDetail = '/movement/:id';
 
+  /// Sesión 6 · Reto 3: papelera (privada, fuera del shell).
+  static const String trash = '/trash';
+
   /// Reto 3: tercera rama del shell y su subruta con parámetro. La subruta es
   /// relativa porque se declara dentro de `/settings`.
   static const String settings = '/settings';
@@ -22,6 +25,7 @@ abstract final class AppRoutes {
   static const String homeName = 'home';
   static const String profileName = 'profile';
   static const String movementDetailName = 'movementDetail';
+  static const String trashName = 'trash';
   static const String settingsName = 'settings';
   static const String settingsSectionName = 'settingsSection';
 }
