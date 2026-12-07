@@ -23,7 +23,9 @@ void main() {
 
     await tester.dragUntilVisible(
       find.text('Firebase: no configurado (modo local)'),
-      find.byType(ListView),
+      // Sesión 6: la lista de movimientos es un ListView anidado; se desplaza
+      // la lista de la pantalla, que es la primera.
+      find.byType(ListView).first,
       const Offset(0, -250),
     );
     await tester.pumpAndSettle();

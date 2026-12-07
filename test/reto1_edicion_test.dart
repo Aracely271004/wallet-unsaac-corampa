@@ -4,7 +4,7 @@ import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
-import 'package:wallet_unsaac/features/wallet/presentation/widgets/edit_movement_dialog.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/widgets/movement_form_sheet.dart';
 
 import 'support/movements_fixtures.dart';
 
@@ -78,11 +78,12 @@ void main() {
     );
   });
 
-  group('EditMovementDialog.parseAmount', () {
+  // Sesión 6: el formulario de alta y edición reemplazó al diálogo.
+  group('MovementFormSheet.parseAmount', () {
     test('acepta punto o coma decimal y rechaza texto', () {
-      expect(EditMovementDialog.parseAmount('25.50'), 25.5);
-      expect(EditMovementDialog.parseAmount(' 25,50 '), 25.5);
-      expect(EditMovementDialog.parseAmount('abc'), isNull);
+      expect(MovementFormSheet.parseAmount('25.50'), 25.5);
+      expect(MovementFormSheet.parseAmount(' 25,50 '), 25.5);
+      expect(MovementFormSheet.parseAmount('abc'), isNull);
     });
   });
 }

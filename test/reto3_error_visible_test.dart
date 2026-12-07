@@ -12,6 +12,7 @@ import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movem
 
 import 'helpers/fake_auth_repository.dart';
 
+import 'support/movement_form_helpers.dart';
 import 'support/movements_fixtures.dart';
 
 /// Lee bien, pero falla al escribir. Permite probar el SnackBar sin red ni
@@ -81,8 +82,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Sueldo de prácticas'), findsOneWidget);
 
-        await tester.tap(find.text('Ingreso'));
-        await tester.pumpAndSettle();
+        // Sesión 6: el alta se hace con el formulario.
+        await addMovementWithForm(tester);
 
         // Un solo SnackBar con el mensaje del estado.
         expect(find.byType(SnackBar), findsOneWidget);
@@ -114,11 +115,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final delete = find.byTooltip('Eliminar movimiento').first;
-      await tester.ensureVisible(delete);
-      await tester.pumpAndSettle();
-      await tester.tap(delete);
-      await tester.pumpAndSettle();
+      // Sesión 6: eliminar pide confirmación.
+      await deleteMovementConfirmed(
+        tester,
+        find.byTooltip('Eliminar movimiento').first,
+      );
 
       expect(find.text(MovementsBloc.removeFailureMessage), findsOneWidget);
       expect(find.text('Sueldo de prácticas'), findsOneWidget);

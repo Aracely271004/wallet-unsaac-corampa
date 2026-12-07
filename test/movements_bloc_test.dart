@@ -74,6 +74,42 @@ void main() {
       ],
     );
 
+    // Sesión 6, paso 13: actualización desde un estado listo.
+    blocTest<MovementsBloc, MovementsState>(
+      'emite el resumen con el movimiento actualizado',
+      build: () => _buildBloc(),
+      seed: () => MovementsReady(WalletSummary(movements: _seed)),
+      act: (bloc) => bloc.add(
+        MovementUpdated(
+          Movement(
+            id: 'tx-002',
+            title: 'Pasajes actualizados',
+            category: 'Transporte',
+            amount: 55,
+            type: MovementType.expense,
+            date: DateTime(2026, 11, 6),
+          ),
+        ),
+      ),
+      expect: () => [
+        MovementsReady(
+          WalletSummary(
+            movements: [
+              _income,
+              Movement(
+                id: 'tx-002',
+                title: 'Pasajes actualizados',
+                category: 'Transporte',
+                amount: 55,
+                type: MovementType.expense,
+                date: DateTime(2026, 11, 6),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
     blocTest<MovementsBloc, MovementsState>(
       'emite el resumen sin el movimiento al eliminar',
       build: () => _buildBloc(),
