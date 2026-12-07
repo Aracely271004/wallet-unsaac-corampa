@@ -43,7 +43,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.12.2 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 157 pruebas: 134 de las Sesiones 1–4 y 23 de Firestore) |
+| `flutter test` | +157: All tests passed! (134 de las Sesiones 1–4 y 23 de Firestore) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
@@ -264,8 +264,11 @@ documento `users/{uid}` no se puede borrar desde el cliente.
 | Crea datos inválidos (`amount: -5`) | Denegado | Denegado |
 | Elimina su movimiento | Permitido | Permitido |
 
-_Evidencia: capturas del simulador de reglas (Rules Playground) con el caso
-permitido y el denegado._
+Verificado el 6 de diciembre de 2026 en el simulador de reglas (Zona de
+pruebas de reglas): A lee su documento → autorizado; B lee el documento de A
+→ rechazado; A crea un movimiento con `amount: -5` → rechazado; A elimina su
+movimiento → autorizado; sin sesión → rechazado. En la app, el usuario B entra
+con la billetera vacía y su colección queda en otro `users/{uid}`.
 
 Ocultar un botón o validar un formulario no protege los datos: alguien puede
 llamar al SDK directamente. La frontera real es la regla, que Firestore evalúa
@@ -340,15 +343,15 @@ consola (el emulador de Firestore permitiría automatizarlo más adelante).
 
 | N.º | Verificación | Cumple |
 |---|---|---|
-| 1 | Colección por usuario operativa. | ☐ |
-| 2 | Reglas publicadas y probadas. | ☐ |
+| 1 | Colección por usuario operativa. | ✔ |
+| 2 | Reglas publicadas y probadas. | ✔ |
 | 3 | Mapper y modelo documentados. | ✔ |
 | 4 | Repositorio con `snapshots()`. | ✔ |
 | 5 | Stream consumido por la interfaz (bloc). | ✔ |
 | 6 | Caché sin conexión explicada. | ✔ |
 | 7 | Índice compuesto declarado. | ✔ |
-| 8 | Aislamiento de dos usuarios. | ☐ |
-| 9 | Pruebas y analyze en verde. | ☐ |
+| 8 | Aislamiento de dos usuarios. | ✔ |
+| 9 | Pruebas y analyze en verde. | ✔ |
 | 10 | README y matriz de acceso. | ✔ |
 
 ## Navegación protegida (Sesión 4 · cierre de D2)
