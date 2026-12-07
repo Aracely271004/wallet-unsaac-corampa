@@ -425,14 +425,31 @@ class _MovementsView extends StatelessWidget {
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Reto 2 (Sesión 6): búsqueda por título o categoría.
+          _SearchField(query: ready.query),
+          const SizedBox(height: 8),
           _FilterSelector(filter: ready.filter),
           const SizedBox(height: 12),
           // Sesión 6: vacío no es error. Explica y ofrece la acción de crear.
+          // Reto 2: el estado vacío de la billetera tiene prioridad sobre el de
+          // la búsqueda, así un filtro nunca lo oculta.
           if (summary.isEmpty)
             _EmptyMovements(
               key: const Key('empty_movements'),
+              actionKey: const Key('empty_add_movement'),
               actionLabel: 'Registrar mi primer movimiento',
               onAction: onAdd,
+            )
+          else if (visible.isEmpty && ready.query.trim().isNotEmpty)
+            _EmptyMovements(
+              key: const Key('empty_filtered'),
+              message: 'Ningún movimiento coincide con «${ready.query.trim()}».',
+              icon: Icons.search_off_rounded,
+              actionKey: const Key('clear_search'),
+              actionLabel: 'Limpiar búsqueda',
+              onAction: () => context.read<MovementsBloc>().add(
+                const MovementsQueryChanged(''),
+              ),
             )
           else if (visible.isEmpty)
             const _EmptyMovements(
@@ -498,6 +515,69 @@ class _MovementsView extends StatelessWidget {
         ...header,
         ...footer,
       ],
+    );
+  }
+}
+
+/// Reto 2 (Sesión 6): campo de búsqueda. Guarda su propio controlador para
+/// no perder el cursor, pero el texto vive en el estado del bloc: si el bloc
+/// limpia la búsqueda («Limpiar búsqueda»), el campo se sincroniza.
+class _SearchField extends StatefulWidget {
+  const _SearchField({required this.query});
+
+  final String query;
+
+  @override
+  State<_SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<_SearchField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.query,
+  );
+
+  @override
+  void didUpdateWidget(covariant _SearchField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.query != _controller.text) {
+      _controller.text = widget.query;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _changed(String value) =>
+      context.read<MovementsBloc>().add(MovementsQueryChanged(value));
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      key: const Key('movement_search'),
+      controller: _controller,
+      onChanged: _changed,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: 'Buscar por título o categoría',
+        prefixIcon: const Icon(Icons.search_rounded),
+        isDense: true,
+        border: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
+        suffixIcon: widget.query.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Limpiar búsqueda',
+                icon: const Icon(Icons.close_rounded),
+                onPressed: () {
+                  _controller.clear();
+                  _changed('');
+                },
+              ),
+      ),
     );
   }
 }
@@ -619,11 +699,15 @@ class _EmptyMovements extends StatelessWidget {
   const _EmptyMovements({
     super.key,
     this.message = 'Todavía no registraste movimientos.',
+    this.icon = Icons.receipt_long_outlined,
+    this.actionKey,
     this.actionLabel,
     this.onAction,
   });
 
   final String message;
+  final IconData icon;
+  final Key? actionKey;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -636,7 +720,7 @@ class _EmptyMovements extends StatelessWidget {
         child: Column(
           children: [
             Icon(
-              Icons.receipt_long_outlined,
+              icon,
               size: 40,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -645,7 +729,7 @@ class _EmptyMovements extends StatelessWidget {
             if (action != null) ...[
               const SizedBox(height: 16),
               OutlinedButton.icon(
-                key: const Key('empty_add_movement'),
+                key: actionKey,
                 onPressed: action,
                 icon: const Icon(Icons.add_rounded),
                 label: Text(actionLabel ?? 'Registrar'),

@@ -61,6 +61,16 @@ final class MovementsFilterChanged extends MovementsEvent {
   List<Object?> get props => [filter];
 }
 
+/// Reto 2 (Sesión 6): el usuario escribió en la búsqueda.
+final class MovementsQueryChanged extends MovementsEvent {
+  const MovementsQueryChanged(this.query);
+
+  final String query;
+
+  @override
+  List<Object?> get props => [query];
+}
+
 /// Pide vaciar el historial de movimientos.
 final class MovementsCleared extends MovementsEvent {
   const MovementsCleared();

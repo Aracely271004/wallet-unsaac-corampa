@@ -26,6 +26,7 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     on<MovementUpdated>(_onUpdated);
     on<MovementsCleared>(_onCleared);
     on<MovementsFilterChanged>(_onFilterChanged);
+    on<MovementsQueryChanged>(_onQueryChanged);
     on<MovementsReset>(_onReset);
     on<MovementsSummaryChanged>(_onSummaryChanged);
     on<MovementsSyncFailed>(_onSyncFailed);
@@ -231,6 +232,18 @@ class MovementsBloc extends Bloc<MovementsEvent, MovementsState> {
     Emitter<MovementsState> emit,
   ) {
     return _execute(emit, clearFailureMessage, _repository.clearMovements);
+  }
+
+  /// Reto 2 (Sesión 6): como el filtro, la búsqueda no consulta el
+  /// repositorio. Firestore no busca subcadenas; el filtro se aplica sobre los
+  /// movimientos del usuario que ya están en el estado.
+  void _onQueryChanged(
+    MovementsQueryChanged event,
+    Emitter<MovementsState> emit,
+  ) {
+    final current = state;
+    if (current is! MovementsReady) return;
+    emit(current.copyWith(query: event.query));
   }
 
   /// Reto 4: cambiar el filtro no consulta el repositorio; es una copia del

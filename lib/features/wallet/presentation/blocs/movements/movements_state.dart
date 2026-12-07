@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_filter.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_search.dart';
 
 export 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movement_filter.dart';
 
@@ -34,6 +35,7 @@ final class MovementsReady extends MovementsState {
     this.summary, {
     this.isSaving = false,
     this.filter = MovementFilter.all,
+    this.query = '',
   });
 
   final WalletSummary summary;
@@ -45,26 +47,39 @@ final class MovementsReady extends MovementsState {
   /// Reto 4: filtro elegido por el usuario. No cambia el resumen ni el saldo.
   final MovementFilter filter;
 
+  /// Reto 2 (Sesión 6): texto de búsqueda por título o categoría.
+  final String query;
+
   /// Reto 4: movimientos que la lista debe mostrar con el [filter] actual.
+  /// Reto 2 (Sesión 6): también con la búsqueda [query].
   List<Movement> get visibleMovements => List<Movement>.unmodifiable(
-    summary.movements.where(filter.matches),
+    summary.movements.where(
+      (movement) =>
+          filter.matches(movement) && MovementSearch.matches(movement, query),
+    ),
   );
+
+  /// Reto 2 (Sesión 6): hay un filtro o una búsqueda activos.
+  bool get isFiltering =>
+      filter != MovementFilter.all || query.trim().isNotEmpty;
 
   /// Reto 2: copia inmutable con cambios. Nunca se modifica el estado actual.
   MovementsReady copyWith({
     WalletSummary? summary,
     bool? isSaving,
     MovementFilter? filter,
+    String? query,
   }) {
     return MovementsReady(
       summary ?? this.summary,
       isSaving: isSaving ?? this.isSaving,
       filter: filter ?? this.filter,
+      query: query ?? this.query,
     );
   }
 
   @override
-  List<Object?> get props => [summary, isSaving, filter];
+  List<Object?> get props => [summary, isSaving, filter, query];
 }
 
 /// La última operación falló; [message] es apto para mostrarse al usuario.
