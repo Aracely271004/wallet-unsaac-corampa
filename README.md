@@ -338,11 +338,11 @@ Las 184 pruebas de las Sesiones 1 a 6 no cambian. Total: 216.
 | 3 | Estados de carga, éxito y error. | ✔ |
 | 4 | Reintento manual y automático acotado. | ✔ |
 | 5 | Claves con `--dart-define`. | ✔ |
-| 6 | Servidor apagado documentado. | ☐ |
+| 6 | Servidor apagado documentado. | ✔ |
 | 7 | Firestore y API desacoplados. | ✔ |
 | 8 | Pruebas de repositorio, bloc y tarjeta. | ✔ |
 | 9 | `flutter analyze` y pruebas en verde. | ✔ |
-| 10 | README y evidencias. | ☐ |
+| 10 | README y evidencias. | ✔ |
 
 ## CRUD reactivo y estados de interfaz (Sesión 6 · cierre de D3)
 
