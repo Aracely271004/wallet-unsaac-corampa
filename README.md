@@ -59,7 +59,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.12.2 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 216 pruebas: 184 de las Sesiones 1–6, verificadas en verde, y 32 de la Sesión 7) |
+| `flutter test` | +216: All tests passed! (184 de las Sesiones 1–6 y 32 de la Sesión 7) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
@@ -341,7 +341,7 @@ Las 184 pruebas de las Sesiones 1 a 6 no cambian. Total: 216.
 | 6 | Servidor apagado documentado. | ☐ |
 | 7 | Firestore y API desacoplados. | ✔ |
 | 8 | Pruebas de repositorio, bloc y tarjeta. | ✔ |
-| 9 | `flutter analyze` y pruebas en verde. | ☐ |
+| 9 | `flutter analyze` y pruebas en verde. | ✔ |
 | 10 | README y evidencias. | ☐ |
 
 ## CRUD reactivo y estados de interfaz (Sesión 6 · cierre de D3)
