@@ -45,6 +45,15 @@ abstract final class ExchangeRateMapper {
   static ExchangeRateException? errorFromBody(Map<String, dynamic> json) {
     if (json['result'] != 'error') return null;
     return switch (json['error-type']) {
+      // Reto 3: errores de credencial con su propio mensaje.
+      'invalid-key' => const ExchangeRateException(
+        ExchangeRateFailureReason.unauthorized,
+        ExchangeRateMessages.unauthorized,
+      ),
+      'inactive-account' => const ExchangeRateException(
+        ExchangeRateFailureReason.forbidden,
+        ExchangeRateMessages.forbidden,
+      ),
       'unsupported-code' => const ExchangeRateException(
         ExchangeRateFailureReason.notFound,
         ExchangeRateMessages.notFound,

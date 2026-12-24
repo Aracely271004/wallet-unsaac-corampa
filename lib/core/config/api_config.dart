@@ -28,6 +28,18 @@ abstract final class ApiConfig {
     'EXCHANGE_RATE_BASE_URL',
     defaultValue: 'https://open.er-api.com',
   );
+
+  /// Reto 3: servicio autenticado. Con `EXCHANGE_RATE_API_KEY` la app usa el
+  /// endpoint con clave de ExchangeRate-API y la envía en
+  /// `Authorization: Bearer`, nunca en la URL. Sin clave, vuelve al acceso
+  /// abierto. La clave no se escribe aquí ni en el README.
+  static const String exchangeRateApiKey = String.fromEnvironment(
+    'EXCHANGE_RATE_API_KEY',
+    defaultValue: '',
+  );
+  static const String exchangeRateKeyedBaseUrl =
+      'https://v6.exchangerate-api.com';
+
   static const String exchangeBaseCurrency = 'USD';
   static const String exchangeTargetCurrency = 'PEN';
 }
