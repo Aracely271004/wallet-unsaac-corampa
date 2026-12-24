@@ -10,6 +10,7 @@ import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.da
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.dart';
 import 'package:wallet_unsaac/features/auth/presentation/widgets/display_name_dialog.dart';
+import 'package:wallet_unsaac/features/exchange_rate/presentation/widgets/exchange_rate_card.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
@@ -507,6 +508,9 @@ class _MovementsView extends StatelessWidget {
       // Sesión 7: el clima va después de los movimientos y antes de la
       // tarjeta de Firebase. Escucha WeatherBloc, no MovementsBloc.
       const WeatherCard(),
+      const SizedBox(height: 16),
+      // Reto 1 (Sesión 7): segunda fuente REST, con su propio bloc.
+      const ExchangeRateCard(),
       const SizedBox(height: 16),
       FirebaseStatusCard(status: firebaseStatus),
       const SizedBox(height: 16),

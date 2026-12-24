@@ -14,6 +14,9 @@ import 'package:wallet_unsaac/features/auth/domain/repositories/auth_repository.
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_bloc.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_event.dart';
 import 'package:wallet_unsaac/features/auth/presentation/blocs/auth/auth_state.dart';
+import 'package:wallet_unsaac/features/exchange_rate/data/repositories/http_exchange_rate_repository.dart';
+import 'package:wallet_unsaac/features/exchange_rate/domain/repositories/exchange_rate_repository.dart';
+import 'package:wallet_unsaac/features/exchange_rate/presentation/blocs/exchange_rate/exchange_rate_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/data/repositories/firestore_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/data/repositories/in_memory_wallet_repository.dart';
 import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_repository.dart';
@@ -39,6 +42,8 @@ import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weathe
 ///   del `RepositoryProvider` porque su `create` lee el repositorio.
 /// - `BlocProvider<WeatherBloc>` (Sesión 7): clima de Cusco desde Open-Meteo.
 ///   Es una fuente independiente de Firestore: si falla, el CRUD sigue.
+/// - `BlocProvider<ExchangeRateBloc>` (Reto 1, Sesión 7): tipo de cambio
+///   USD → PEN, tercera fuente independiente.
 /// - `BlocProvider<ThemeCubit>`: estado global del tema.
 ///
 /// `BlocBuilder` escucha el `ThemeCubit` y reconstruye `MaterialApp` cuando
@@ -53,6 +58,7 @@ class WalletApp extends StatelessWidget {
     this.walletRepository,
     this.authRepository,
     this.weatherRepository,
+    this.exchangeRateRepository,
   });
 
   final FirebaseStatus firebaseStatus;
@@ -75,6 +81,9 @@ class WalletApp extends StatelessWidget {
   /// Sesión 7: permite sustituir Open-Meteo por un repositorio falso en las
   /// pruebas. Si es nulo se usa el cliente HTTP real.
   final WeatherRepository? weatherRepository;
+
+  /// Reto 1 (Sesión 7): permite sustituir el tipo de cambio en las pruebas.
+  final ExchangeRateRepository? exchangeRateRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +139,13 @@ class WalletApp extends StatelessWidget {
           BlocProvider<WeatherBloc>(
             create: (_) => WeatherBloc(
               repository: weatherRepository ?? OpenMeteoWeatherRepository(),
+            ),
+          ),
+          // Reto 1 (Sesión 7): segunda fuente REST con su propio contrato.
+          BlocProvider<ExchangeRateBloc>(
+            create: (_) => ExchangeRateBloc(
+              repository:
+                  exchangeRateRepository ?? HttpExchangeRateRepository(),
             ),
           ),
         ],
