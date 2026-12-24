@@ -22,6 +22,7 @@ import 'package:wallet_unsaac/features/wallet/presentation/widgets/firebase_stat
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/movement_form_sheet.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/movement_tile.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/widgets/seed_color_sheet.dart';
+import 'package:wallet_unsaac/features/weather/presentation/widgets/weather_card.dart';
 
 /// Pantalla principal de Wallet UNSAAC.
 ///
@@ -503,6 +504,10 @@ class _MovementsView extends StatelessWidget {
 
     final footer = <Widget>[
       const SizedBox(height: 12),
+      // Sesión 7: el clima va después de los movimientos y antes de la
+      // tarjeta de Firebase. Escucha WeatherBloc, no MovementsBloc.
+      const WeatherCard(),
+      const SizedBox(height: 16),
       FirebaseStatusCard(status: firebaseStatus),
       const SizedBox(height: 16),
       Center(

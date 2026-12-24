@@ -20,6 +20,9 @@ import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_reposit
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.dart';
+import 'package:wallet_unsaac/features/weather/data/repositories/open_meteo_weather_repository.dart';
+import 'package:wallet_unsaac/features/weather/domain/repositories/weather_repository.dart';
+import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weather_bloc.dart';
 
 /// Raíz de la aplicación.
 ///
@@ -34,6 +37,8 @@ import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.d
 ///   cada ruta.
 /// - `BlocProvider<MovementsBloc>` (Sesión 2): flujo de movimientos. Va debajo
 ///   del `RepositoryProvider` porque su `create` lee el repositorio.
+/// - `BlocProvider<WeatherBloc>` (Sesión 7): clima de Cusco desde Open-Meteo.
+///   Es una fuente independiente de Firestore: si falla, el CRUD sigue.
 /// - `BlocProvider<ThemeCubit>`: estado global del tema.
 ///
 /// `BlocBuilder` escucha el `ThemeCubit` y reconstruye `MaterialApp` cuando
@@ -47,6 +52,7 @@ class WalletApp extends StatelessWidget {
     this.initialThemeMode = ThemeMode.system,
     this.walletRepository,
     this.authRepository,
+    this.weatherRepository,
   });
 
   final FirebaseStatus firebaseStatus;
@@ -65,6 +71,10 @@ class WalletApp extends StatelessWidget {
 
   /// Sesión 3: permite sustituir la autenticación en las pruebas de widget.
   final AuthRepository? authRepository;
+
+  /// Sesión 7: permite sustituir Open-Meteo por un repositorio falso en las
+  /// pruebas. Si es nulo se usa el cliente HTTP real.
+  final WeatherRepository? weatherRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +124,13 @@ class WalletApp extends StatelessWidget {
                   // Reto 1 (Sesión 6): actualización optimista con rollback.
                   optimistic: true,
                 )..add(const MovementsStarted()),
+          ),
+          // Sesión 7: segunda fuente del panel. Recibe el contrato; la
+          // consulta empieza cuando el usuario pulsa «Consultar clima».
+          BlocProvider<WeatherBloc>(
+            create: (_) => WeatherBloc(
+              repository: weatherRepository ?? OpenMeteoWeatherRepository(),
+            ),
           ),
         ],
         child: _WalletView(firebaseStatus: firebaseStatus),
