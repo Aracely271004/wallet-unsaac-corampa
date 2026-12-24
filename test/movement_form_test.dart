@@ -145,6 +145,8 @@ void main() {
 
     await deleteMovementConfirmed(tester, delete);
     expect(find.text('Sueldo de prácticas'), findsNothing);
+    await tester.drag(find.byType(ListView).first, const Offset(0, 1000));
+    await tester.pumpAndSettle();
     expect(find.text('1 registros'), findsOneWidget);
   });
 

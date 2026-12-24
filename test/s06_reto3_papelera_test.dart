@@ -148,6 +148,8 @@ void main() {
     // La billetera lo recibió por el stream, con su mismo id.
     expect(find.text('Sueldo de prácticas'), findsOneWidget);
     expect(find.byKey(ValueKey('movement_${income.id}')), findsOneWidget);
+    await tester.drag(find.byType(ListView).first, const Offset(0, 1000));
+    await tester.pumpAndSettle();
     expect(find.text('2 registros'), findsOneWidget);
   });
 

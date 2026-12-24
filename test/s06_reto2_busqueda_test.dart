@@ -90,6 +90,8 @@ void main() {
     expect(find.text('Pensión universitaria'), findsOneWidget);
     expect(find.text('Sueldo de prácticas'), findsNothing);
     // El contador muestra el total: buscar no cambia los datos.
+    await tester.drag(find.byType(ListView).first, const Offset(0, 1000));
+    await tester.pumpAndSettle();
     expect(find.text('7 registros'), findsOneWidget);
 
     await tester.enterText(search, 'zzz');
