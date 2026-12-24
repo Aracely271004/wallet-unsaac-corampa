@@ -23,7 +23,9 @@ import 'package:wallet_unsaac/features/wallet/domain/repositories/wallet_reposit
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/cubit/privacy_cubit.dart';
+import 'package:wallet_unsaac/features/weather/data/cache/in_memory_weather_cache.dart';
 import 'package:wallet_unsaac/features/weather/data/repositories/open_meteo_weather_repository.dart';
+import 'package:wallet_unsaac/features/weather/domain/repositories/weather_cache.dart';
 import 'package:wallet_unsaac/features/weather/domain/repositories/weather_repository.dart';
 import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weather_bloc.dart';
 
@@ -59,6 +61,7 @@ class WalletApp extends StatelessWidget {
     this.authRepository,
     this.weatherRepository,
     this.exchangeRateRepository,
+    this.weatherCache,
   });
 
   final FirebaseStatus firebaseStatus;
@@ -84,6 +87,10 @@ class WalletApp extends StatelessWidget {
 
   /// Reto 1 (Sesión 7): permite sustituir el tipo de cambio en las pruebas.
   final ExchangeRateRepository? exchangeRateRepository;
+
+  /// Reto 2 (Sesión 7): caché del último clima válido. `main` inyecta la de
+  /// `shared_preferences`; si es nula se usa una en memoria.
+  final WeatherCache? weatherCache;
 
   @override
   Widget build(BuildContext context) {
@@ -139,6 +146,7 @@ class WalletApp extends StatelessWidget {
           BlocProvider<WeatherBloc>(
             create: (_) => WeatherBloc(
               repository: weatherRepository ?? OpenMeteoWeatherRepository(),
+              cache: weatherCache ?? InMemoryWeatherCache(),
             ),
           ),
           // Reto 1 (Sesión 7): segunda fuente REST con su propio contrato.

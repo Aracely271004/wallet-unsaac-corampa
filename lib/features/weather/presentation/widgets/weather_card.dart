@@ -74,6 +74,20 @@ class WeatherCard extends StatelessWidget {
                       const WeatherRequested(),
                     ),
                   ),
+                  // Reto 2: último dato válido, marcado como desactualizado.
+                  WeatherStale(
+                    :final weather,
+                    :final savedAt,
+                    :final message,
+                  ) =>
+                    _StaleWeather(
+                      weather: weather,
+                      savedAt: savedAt,
+                      message: message,
+                      onRetry: () => context.read<WeatherBloc>().add(
+                        const WeatherRetryRequested(),
+                      ),
+                    ),
                   WeatherFailure(:final message) => _FailureWeather(
                     message: message,
                     onRetry: () => context.read<WeatherBloc>().add(
@@ -139,6 +153,14 @@ class _ReadyWeather extends StatelessWidget {
                 '${weather.condition} · viento '
                 '${weather.windSpeedKmh.toStringAsFixed(1)} km/h',
               ),
+              // Reto 2: el dato actual se distingue del guardado.
+              Text(
+                'Actual · observado a las ${_hour(weather.observedAt)}',
+                key: const Key('weather_fresh'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
         ),
@@ -183,3 +205,80 @@ class _FailureWeather extends StatelessWidget {
     );
   }
 }
+
+/// Reto 2 (Sesión 7): último clima guardado, con la marca «Desactualizado»,
+/// la hora en que se guardó, el motivo del fallo y «Reintentar».
+class _StaleWeather extends StatelessWidget {
+  const _StaleWeather({
+    required this.weather,
+    required this.savedAt,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final Weather weather;
+  final DateTime savedAt;
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Opacity(
+          opacity: 0.6,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${weather.temperatureC.toStringAsFixed(1)} °C',
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                '${weather.condition} · viento '
+                '${weather.windSpeedKmh.toStringAsFixed(1)} km/h',
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Chip(
+          key: const Key('weather_stale'),
+          avatar: Icon(Icons.history_rounded, color: scheme.onTertiaryContainer),
+          backgroundColor: scheme.tertiaryContainer,
+          label: Text(
+            'Desactualizado · guardado el ${_dayHour(savedAt)}',
+            style: TextStyle(color: scheme.onTertiaryContainer),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Icon(Icons.cloud_off_rounded, color: scheme.error),
+            const SizedBox(width: 8),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        FilledButton.tonalIcon(
+          key: const Key('weather_retry'),
+          onPressed: onRetry,
+          icon: const Icon(Icons.refresh_rounded),
+          label: const Text('Reintentar'),
+        ),
+      ],
+    );
+  }
+}
+
+String _two(int value) => value.toString().padLeft(2, '0');
+
+String _hour(DateTime time) => '${_two(time.hour)}:${_two(time.minute)}';
+
+String _dayHour(DateTime time) =>
+    '${_two(time.day)}/${_two(time.month)} a las ${_hour(time)}';

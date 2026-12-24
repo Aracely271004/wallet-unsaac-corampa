@@ -1,5 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wallet_unsaac/features/weather/domain/entities/weather.dart';
 import 'package:wallet_unsaac/features/weather/domain/failures/weather_failure.dart';
+import 'package:wallet_unsaac/features/weather/domain/repositories/weather_cache.dart';
 import 'package:wallet_unsaac/features/weather/domain/repositories/weather_repository.dart';
 import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weather_event.dart';
 import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weather_state.dart';
@@ -9,13 +11,19 @@ import 'package:wallet_unsaac/features/weather/presentation/blocs/weather/weathe
 /// Depende del contrato [WeatherRepository], no de `http`: no conoce HTTP ni
 /// JSON. Emite `Loading`, llama al repositorio y emite `Ready` o `Failure`.
 /// `WeatherRequested` y `WeatherRetryRequested` comparten el manejador.
+///
+/// Reto 2: con una [WeatherCache], cada respuesta válida se guarda y, si la
+/// consulta falla, se emite `WeatherStale` con el último dato en lugar de un
+/// error vacío.
 class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
-  WeatherBloc({required this._repository}) : super(const WeatherInitial()) {
+  WeatherBloc({required this._repository, this._cache})
+    : super(const WeatherInitial()) {
     on<WeatherRequested>(_onRequested);
     on<WeatherRetryRequested>(_onRequested);
   }
 
   final WeatherRepository _repository;
+  final WeatherCache? _cache;
 
   Future<void> _onRequested(
     WeatherEvent event,
@@ -26,19 +34,49 @@ class WeatherBloc extends Bloc<WeatherEvent, WeatherState> {
     emit(const WeatherLoading());
     try {
       final weather = await _repository.fetchCurrentWeather();
+      await _save(weather);
       if (emit.isDone) return;
       emit(WeatherReady(weather));
     } on WeatherException catch (error) {
-      if (emit.isDone) return;
-      emit(WeatherFailure(error.message, error.reason));
+      await _emitFailure(emit, error.message, error.reason);
     } on Exception {
-      if (emit.isDone) return;
-      emit(
-        const WeatherFailure(
-          WeatherMessages.unknown,
-          WeatherFailureReason.unknown,
-        ),
+      await _emitFailure(
+        emit,
+        WeatherMessages.unknown,
+        WeatherFailureReason.unknown,
       );
     }
+  }
+
+  /// Reto 2: guardar en caché nunca debe convertir un éxito en error.
+  Future<void> _save(Weather weather) async {
+    try {
+      await _cache?.save(weather);
+    } on Exception {
+      // Se ignora: el dato actual se muestra igual.
+    }
+  }
+
+  /// Reto 2: si hay un dato guardado, se muestra marcado como desactualizado;
+  /// si no, el error normal con «Reintentar».
+  Future<void> _emitFailure(
+    Emitter<WeatherState> emit,
+    String message,
+    WeatherFailureReason reason,
+  ) async {
+    final cached = await _cache?.read();
+    if (emit.isDone) return;
+    if (cached == null) {
+      emit(WeatherFailure(message, reason));
+      return;
+    }
+    emit(
+      WeatherStale(
+        weather: cached.weather,
+        savedAt: cached.savedAt,
+        message: message,
+        reason: reason,
+      ),
+    );
   }
 }

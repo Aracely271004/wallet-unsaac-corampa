@@ -38,3 +38,25 @@ final class WeatherFailure extends WeatherState {
   @override
   List<Object?> get props => [message, reason];
 }
+
+/// Reto 2 (Sesión 7): la consulta falló, pero hay una respuesta guardada.
+///
+/// La tarjeta muestra el último clima válido con la marca «Desactualizado»,
+/// la hora en que se guardó, el motivo del fallo y «Reintentar». Así el
+/// usuario distingue un dato actual de uno en caché.
+final class WeatherStale extends WeatherState {
+  const WeatherStale({
+    required this.weather,
+    required this.savedAt,
+    required this.message,
+    required this.reason,
+  });
+
+  final Weather weather;
+  final DateTime savedAt;
+  final String message;
+  final WeatherFailureReason reason;
+
+  @override
+  List<Object?> get props => [weather, savedAt, message, reason];
+}
