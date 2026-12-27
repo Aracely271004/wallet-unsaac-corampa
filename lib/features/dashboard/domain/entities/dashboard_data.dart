@@ -163,9 +163,11 @@ abstract final class DashboardCalculator {
     var expenses = 0.0;
     final categoryMap = <String, double>{};
     final categoryCount = <String, int>{};
-    final monthIncome = <String, double>{};
-    final monthExpenses = <String, double>{};
-    final monthKeys = <String, (int, int)>{};
+    // Sesión 9 (benchmark): clave entera aaaamm en lugar de un texto
+    // interpolado por movimiento.
+    final monthIncome = <int, double>{};
+    final monthExpenses = <int, double>{};
+    final monthKeys = <int, (int, int)>{};
 
     for (final movement in filtered) {
       if (movement.isIncome) {
@@ -183,7 +185,7 @@ abstract final class DashboardCalculator {
         (value) => value + 1,
         ifAbsent: () => 1,
       );
-      final key = '${movement.date.year}-${movement.date.month}';
+      final key = movement.date.year * 100 + movement.date.month;
       monthKeys[key] = (movement.date.year, movement.date.month);
       if (movement.isIncome) {
         monthIncome.update(

@@ -18,13 +18,13 @@ class BalancePoint extends Equatable {
 abstract final class BalanceSeries {
   static List<BalancePoint> build(Iterable<Movement> movements) {
     // Suma del día: ingresos positivos y egresos negativos.
-    final byDay = <DateTime, double>{};
+    // Sesión 9 (benchmark): la clave es un entero aaaammdd. Construir un
+    // DateTime local por movimiento consulta la zona horaria del sistema y
+    // era el costo dominante; ahora solo se construye uno por día.
+    final byDay = <int, double>{};
     for (final movement in movements) {
-      final day = DateTime(
-        movement.date.year,
-        movement.date.month,
-        movement.date.day,
-      );
+      final date = movement.date;
+      final day = date.year * 10000 + date.month * 100 + date.day;
       byDay.update(
         day,
         (value) => value + movement.signedAmount,
@@ -37,7 +37,12 @@ abstract final class BalanceSeries {
     var running = 0.0;
     for (final day in days) {
       running += byDay[day]!;
-      points.add(BalancePoint(date: day, balance: running));
+      points.add(
+        BalancePoint(
+          date: DateTime(day ~/ 10000, day ~/ 100 % 100, day % 100),
+          balance: running,
+        ),
+      );
     }
     return points;
   }
