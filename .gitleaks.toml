@@ -1,0 +1,22 @@
+# Reto 3 (Sesión 9): configuración de gitleaks para Wallet UNSAAC.
+#
+# Usa todas las reglas por defecto de gitleaks y solo exceptúa un archivo,
+# con su justificación. Uso (gitleaks 8.19 o superior):
+#   gitleaks git --config .gitleaks.toml --redact -v     # todo el historial
+#   gitleaks dir . --config .gitleaks.toml --redact -v   # árbol actual
+title = "Wallet UNSAAC"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = """
+lib/firebase_options.dart contiene la clave de API de Firebase para Android
+(regla gcp-api-key). No es un secreto: identifica el proyecto ante Google y va
+dentro de cualquier APK. Los datos los protegen las reglas de Firestore y la
+autenticación; la clave se restringe en Google Cloud Console (paquete Android
+y SHA-1). Cualquier otra coincidencia en cualquier otro archivo sí se reporta.
+"""
+paths = [
+  '''lib/firebase_options\.dart''',
+]
