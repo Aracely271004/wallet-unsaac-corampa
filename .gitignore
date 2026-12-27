@@ -56,3 +56,8 @@ ios/Runner/GoogleService-Info.plist
 # plantilla con marcadores de posición. En un proyecto real, evalúa si tus
 # claves deben quedar fuera del repositorio y restringe la API key en Google
 # Cloud Console.
+
+# Sesión 9 (Reto 1): dependencias y registros del emulador de Firestore.
+firestore-tests/node_modules/
+firestore-debug.log
+ui-debug.log

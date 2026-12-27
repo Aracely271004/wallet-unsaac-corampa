@@ -1,0 +1,16 @@
+{
+  "name": "wallet-unsaac-firestore-rules-tests",
+  "private": true,
+  "description": "Reto 1 (Sesión 9): pruebas automáticas de firestore.rules contra el emulador de Firestore.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test rules.test.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "firebase": "^12.19.0"
+  }
+}
