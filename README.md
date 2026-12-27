@@ -1,14 +1,23 @@
-# Wallet UNSAAC — Sesión 7: APIs REST y manejo de errores (base de D4)
+# Wallet UNSAAC — Sesión 8: panel, gráficas y avance del proyecto (D4 y E3)
 
 Aplicativo de finanzas personales del curso **Desarrollo de Software II
 (IF616BIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
 de la UNSAAC.
 
 Autora: **Aracely Fiorela Corampa Palacios** (código 222067).
-Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-07` · ramas
-de los retos de la Sesión 7: `s07-reto-1` … `s07-reto-3` (Sesión 6:
-`s06-reto-N`; Sesión 5: `s05-reto-N`; Sesión 4: `s04-reto-N`; Sesión 3:
-`s03-reto-N`; Sesión 2: `reto-1` … `reto-4`).
+Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-08` · ramas
+de los retos de la Sesión 8: `s08-reto-1` … `s08-reto-3` (Sesión 7:
+`s07-reto-N`; Sesión 6: `s06-reto-N`; Sesión 5: `s05-reto-N`; Sesión 4:
+`s04-reto-N`; Sesión 3: `s03-reto-N`; Sesión 2: `reto-1` … `reto-4`).
+
+**Sesión 8 (miércoles 2 de diciembre de 2026):** una pestaña nueva, «Panel»,
+convierte los movimientos en indicadores y gráficas. `DashboardCalculator`
+filtra por tipo y fechas y luego agrega en el dominio (ingresos, egresos,
+saldo, totales por categoría y por mes); la pantalla solo pinta los
+resultados con `fl_chart`: un gráfico circular por categoría y un gráfico de
+barras por mes. Los retos agregan el saldo acumulado por día, la comparación
+de egresos con el mes anterior y la exportación del resumen a CSV. Cierra
+**D4** y prepara la demostración de **E3**.
 
 **Sesión 7 (lunes 30 de noviembre de 2026):** el panel consume una API REST
 pública, Open-Meteo, para mostrar el clima de Cusco. El repositorio HTTP
@@ -59,7 +68,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.12.2 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | +216: All tests passed! (184 de las Sesiones 1–6 y 32 de la Sesión 7) |
+| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 244 pruebas: 216 de las Sesiones 1–7, verificadas en verde, y 28 de la Sesión 8) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
@@ -207,6 +216,152 @@ presentation → domain ← data
 - `domain` no importa Flutter, Firebase ni HTTP.
 
 El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
+
+## Panel y gráficas (Sesión 8 · cierre de D4 y E3)
+
+### Del dato al indicador
+
+```text
+MovementsBloc (mismo de la billetera)
+   │ MovementsReady(summary)
+   ▼
+DashboardPage ── filtro (tipo, desde, hasta) en su propio estado
+   │ DashboardCalculator.build(summary, type, from, to)   ← dominio
+   ▼
+DashboardData: ingresos · egresos · saldo · byCategory · byMonth
+               · dailyBalance (Reto 1) · expenseComparison (Reto 2)
+   │
+   ▼
+Indicadores · PieChart · BarChart · LineChart · tarjeta de comparación
+```
+
+1. **Filtrar antes de agregar.** Si el filtro es «Egresos», los ingresos son
+   0 y las categorías solo tienen egresos: los indicadores y las gráficas
+   cuentan los mismos movimientos.
+2. **Agregar en el dominio.** `DashboardCalculator` no importa widgets,
+   Firestore ni `fl_chart`; se prueba con pruebas unitarias.
+3. **Pintar en la interfaz.** Los gráficos reciben `DashboardData`, no la
+   lista de movimientos.
+
+El saldo del panel es el del **conjunto filtrado**, no necesariamente el
+histórico; el botón de fechas muestra el período activo («Todo el período» o
+«dd/mm/aaaa – dd/mm/aaaa») y el contador dice cuántos movimientos entran.
+
+### Archivos
+
+| Ruta | Responsabilidad |
+|---|---|
+| `lib/features/dashboard/domain/entities/dashboard_data.dart` | `CategoryTotal`, `MonthlyTotal`, `DashboardData`, `DashboardFilter` y `DashboardCalculator`. |
+| `lib/features/dashboard/presentation/pages/dashboard_page.dart` | Estados, filtros, indicadores, gráfico circular y de barras. |
+| `lib/core/router/app_routes.dart` · `app_router.dart` | Ruta `/dashboard`, segunda rama del `StatefulShellRoute`. |
+| `lib/features/navigation/presentation/widgets/shell_scaffold.dart` | Pestaña «Panel» (`nav_dashboard`). |
+| `domain/entities/balance_point.dart` · `widgets/balance_line_chart.dart` | Reto 1. |
+| `domain/entities/expense_comparison.dart` · `widgets/expense_comparison_card.dart` | Reto 2. |
+| `domain/dashboard_csv.dart` | Reto 3. |
+
+La barra inferior queda **Billetera · Panel · Perfil · Ajustes**. El panel
+observa el mismo `MovementsBloc`: no crea una segunda fuente de datos. No
+cambian el modelo de datos, las reglas de Firestore, el CRUD, el clima ni la
+autenticación.
+
+### Decisiones de las gráficas
+
+| Gráfica | Decisiones |
+|---|---|
+| Circular por categoría | Categorías de mayor a menor; porcentaje dentro del sector solo si es ≥ 8 % (evita solapamientos); leyenda con nombre y monto; como máximo seis sectores: si hay más categorías, las menores se agrupan en «Otras» (`DashboardData.topCategories`). |
+| Barras por mes | Dos barras por mes (ingresos y egresos) con los colores del tema; eje Y desde cero; `maxY` con 25 % de margen; etiquetas «nov 26»; grilla horizontal suave; leyenda. |
+| Líneas del saldo (Reto 1) | Eje X en días reales desde el primer movimiento (no por índice); eje Y siempre incluye el cero, con la línea del cero marcada; color de error si el saldo final es negativo. |
+| Todas | Estado vacío propio: un filtro sin datos no es un error. |
+
+### Estados
+
+| Estado de `MovementsBloc` | Panel |
+|---|---|
+| `Initial` / `Loading` | Indicador de carga. |
+| `Failure` | Mensaje y «Reintentar» (`dashboard_retry`), que vuelve a enviar `MovementsStarted`. |
+| `Ready` sin movimientos en el filtro | Indicadores en S/ 0.00, «0 movimientos…» y «No hay datos para estos filtros.» en las gráficas. |
+| `Ready` con datos | Indicadores, comparación y tres gráficas. |
+
+### Rendimiento (paso 12)
+
+Decisión documentada, sin optimizaciones a ciegas:
+
+- **Recalcular solo si cambia algo.** `_DashboardPageState` guarda el último
+  resultado y solo llama a `DashboardCalculator` si cambió el resumen (otro
+  objeto) o el filtro.
+- **No reconstruir por estados ajenos.** El `BlocBuilder` usa `buildWhen`:
+  la búsqueda de la billetera, «Guardando…» o un mensaje emiten un
+  `MovementsReady` con el mismo resumen y el panel no se reconstruye.
+- **Datos agregados.** Las gráficas reciben `DashboardData`; con 7 categorías
+  y 2 meses, el gráfico pinta 7 sectores y 4 barras, aunque haya cientos de
+  movimientos.
+- **Repintado aislado.** Cada gráfica está en un `RepaintBoundary`.
+- **Medición.** El cálculo es lineal en el número de movimientos (una sola
+  pasada más dos ordenamientos pequeños). Para medir:
+  `flutter run --profile` y, en DevTools, la vista *Performance* al cambiar de
+  filtro. No se agregaron isolates ni cachés persistentes: con los volúmenes
+  del curso no hay evidencia de que hagan falta.
+
+### Retos de la Sesión 8
+
+| Reto | Decisión principal | Pruebas |
+|---|---|---|
+| 1 · Saldo acumulado | `BalanceSeries.build` en el dominio: suma por día (ingresos positivos, egresos negativos), ordena y acumula. La calculadora la construye con los mismos movimientos filtrados (`dailyBalance`). `BalanceLineChart` la pinta con estado vacío propio y el texto «Cierre: S/ … al dd/mm/aaaa». | `s08_reto1_saldo_acumulado_test.dart` (5) |
+| 2 · Mes anterior | `ExpenseComparison.fromMonths` compara el último mes de la serie con el mes calendario anterior (enero → diciembre del año previo), aunque ese mes no tenga movimientos. Si el mes anterior no tuvo egresos, `changePercent` es `null`: no se divide entre cero y la tarjeta explica que no hay base. Más gasto = flecha hacia arriba en color de error; menos gasto = flecha hacia abajo. | `s08_reto2_mes_anterior_test.dart` (7) |
+| 3 · Exportar a CSV | «Copiar CSV» copia al portapapeles `categoria,total,movimientos` y una línea por categoría (montos con punto y dos decimales). Campos escapados según RFC 4180 y protección contra **inyección de fórmulas** (un campo que empieza con `=`, `+`, `-` o `@` se antepone con `'`). Se usa el portapapeles de Flutter: sin dependencias nuevas ni archivos en el dispositivo. **No se exportan** identificadores, uid, correo, títulos (texto libre que puede tener datos personales) ni marcas de auditoría: solo agregados. | `s08_reto3_csv_test.dart` (5) |
+
+### Pruebas de la Sesión 8
+
+| Archivo | N.º | Qué verifica |
+|---|---|---|
+| `dashboard_calculator_test.dart` | 6 | Totales y saldo, orden de categorías, meses cronológicos, filtro por tipo, filtro por rango y resumen vacío. |
+| `dashboard_page_test.dart` | 5 | Indicadores y gráficas visibles, filtro «Egresos» (7 → 4 movimientos), estado vacío, estado de error con «Reintentar» y la pestaña Panel desde la app. |
+| `s08_reto1_…` · `s08_reto2_…` · `s08_reto3_…` | 17 | Retos. |
+
+Las 216 pruebas de las Sesiones 1 a 7 no cambian. Total: 244.
+
+### E3: demostración de 5 minutos
+
+| Tiempo | Contenido |
+|---|---|
+| 30 s | Problema y usuario: estudiantes que necesitan controlar ingresos y gastos del mes. |
+| 2 min | Flujo en vivo: iniciar sesión → registrar un egreso → verlo en la billetera → abrir «Panel» y filtrar «Egresos». |
+| 1 min | Arquitectura y datos: capas, Firestore por usuario con reglas, Open-Meteo, cálculo en el dominio. |
+| 45 s | Pruebas: `flutter test` en verde y capturas. |
+| 45 s | Brechas y plan. |
+
+**Brechas conocidas y plan de cierre**
+
+| Brecha | Plan |
+|---|---|
+| El selector de fechas usa el idioma del sistema; la app no declara `flutter_localizations`. | Agregar localización en español (S9). |
+| El panel agrega en memoria todo el resumen del usuario. | Medir con `--profile`; si crece, filtrar por rango en la consulta de Firestore (`watchMonth`). |
+| Sin pruebas de integración en dispositivo. | Agregar `integration_test` en la Sesión 9. |
+| Endurecimiento de seguridad (App Check, reglas con límites de tamaño). | Sesión 9. |
+
+### Lista de D4
+
+| N.º | Verificación | Cumple |
+|---|---|---|
+| 1 | Servicio externo integrado (S7). | ✔ |
+| 2 | Panel con indicadores. | ✔ |
+| 3 | Gráficas de categoría y mes. | ✔ |
+| 4 | Filtros por tipo y fecha. | ✔ |
+| 5 | Estado vacío y de error. | ✔ |
+| 6 | Pruebas de cálculo y widget. | ✔ |
+| 7 | `flutter analyze` y pruebas en verde. | ☐ |
+| 8 | README y evidencias. | ☐ |
+
+### Lista de E3
+
+| N.º | Verificación | Cumple |
+|---|---|---|
+| 1 | Demo funcional de 5 minutos. | ☐ |
+| 2 | Problema, usuario y ODS claros. | ☐ |
+| 3 | Arquitectura explicada. | ✔ |
+| 4 | Datos y reglas explicadas. | ✔ |
+| 5 | Pruebas y evidencias. | ☐ |
+| 6 | Brechas y plan de cierre. | ✔ |
 
 ## Servicio externo y manejo de errores (Sesión 7 · base de D4)
 
@@ -957,6 +1112,10 @@ muestra el resumen.
 - Google. (2026). *Build and release an Android app*. https://docs.flutter.dev/deployment/android
 - Jiménez, A. (s. f.). *Curso de Flutter con Firebase*. Platzi. https://platzi.com/cursos/flutter-firebase/
 - Dart Team. (2026). *http* (Versión 1.6.0) [Software]. https://pub.dev/packages/http
+- Few, S. (2012). *Show me the numbers: Designing tables and graphs to enlighten* (2.ª ed.). Analytics Press.
+- Khoshabi, I. (2026). *fl_chart* (Versión 1.3.0) [Software]. https://pub.dev/packages/fl_chart
+- Shafranovich, Y. (2005). *Common format and MIME type for comma-separated values (CSV) files* (RFC 4180). IETF. https://www.rfc-editor.org/rfc/rfc4180
+- Tufte, E. R. (2001). *The visual display of quantitative information* (2.ª ed.). Graphics Press.
 - Dart Team. (s. f.). *Future.timeout*, *String.fromEnvironment* y *Uri class*. https://api.dart.dev/
 - ExchangeRate-API. (2026). *Free & open access exchange rate API* y *Authentication*. https://www.exchangerate-api.com/docs/free
 - Flutter Team. (2026). *Fetch data from the internet*. https://docs.flutter.dev/cookbook/networking/fetch-data
