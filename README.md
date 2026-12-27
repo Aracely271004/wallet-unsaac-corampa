@@ -1,14 +1,25 @@
-# Wallet UNSAAC — Sesión 8: panel, gráficas y avance del proyecto (D4 y E3)
+# Wallet UNSAAC — Sesión 9: pruebas, rendimiento y seguridad (D5)
 
 Aplicativo de finanzas personales del curso **Desarrollo de Software II
 (IF616BIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
 de la UNSAAC.
 
 Autora: **Aracely Fiorela Corampa Palacios** (código 222067).
-Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-08` · ramas
-de los retos de la Sesión 8: `s08-reto-1` … `s08-reto-3` (Sesión 7:
-`s07-reto-N`; Sesión 6: `s06-reto-N`; Sesión 5: `s05-reto-N`; Sesión 4:
+Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-09` · ramas
+de los retos de la Sesión 9: `s09-reto-1` … `s09-reto-3` (Sesión 8:
+`s08-reto-N`; Sesión 7: `s07-reto-N`; Sesión 6: `s06-reto-N`; Sesión 5: `s05-reto-N`; Sesión 4:
 `s04-reto-N`; Sesión 3: `s03-reto-N`; Sesión 2: `reto-1` … `reto-4`).
+
+**Sesión 9 (lunes 14 de diciembre de 2026):** la sesión no agrega una
+pantalla: agrega calidad. Pruebas con dependencias simuladas por `mocktail`
+(AuthBloc y WeatherBloc), casos límite, una prueba de integración en el
+emulador (acceso → billetera → panel), reporte de cobertura, informe de
+rendimiento con DevTools y una revisión de seguridad que corrigió dos
+hallazgos: las reglas ya no permiten escribir el documento `users/{uid}` y la
+app desactiva la copia de seguridad automática. Los retos automatizan las
+pruebas de las reglas con el emulador de Firestore, miden el cálculo del panel
+con 10 000 movimientos y escanean el historial en busca de secretos. Es
+**D5**.
 
 **Sesión 8 (miércoles 2 de diciembre de 2026):** una pestaña nueva, «Panel»,
 convierte los movimientos en indicadores y gráficas. `DashboardCalculator`
@@ -68,7 +79,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.12.2 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | +244: All tests passed! (216 de las Sesiones 1–7 y 28 de la Sesión 8) |
+| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 256 pruebas: 244 de las Sesiones 1–8, verificadas en verde, y 12 de la Sesión 9) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
@@ -216,6 +227,118 @@ presentation → domain ← data
 - `domain` no importa Flutter, Firebase ni HTTP.
 
 El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
+
+## Pruebas, rendimiento y seguridad (Sesión 9 · D5)
+
+### La suite por niveles
+
+| Nivel | Cantidad | Qué cubre | Dependencias |
+|---|---|---|---|
+| Unitarias (dominio, blocs, repositorios) | La mayoría de las 256 | Cálculos, mapeadores, mensajes, blocs con `bloc_test`, repositorios HTTP con `MockClient`. | Simuladas: repositorios falsos o `mocktail`. |
+| Widget | Una o varias por pantalla | Estados de carga, vacío, error y datos; formularios; filtros; navegación. | Repositorios en memoria. |
+| Integración | 1 | Acceso → billetera → panel, en el emulador. | App real en modo local. |
+| Reglas (Reto 1) | 12 (Node) | `firestore.rules` contra el emulador de Firestore. | Emulador, nunca producción. |
+
+**Pruebas nuevas de la Sesión 9**
+
+| Archivo | N.º | Qué verifica |
+|---|---|---|
+| `test/mocktail_auth_bloc_test.dart` | 4 | Login correcto (y que `signIn` se llamó una vez con esos datos), credenciales inválidas, sesión restaurada por el stream y cierre de sesión. |
+| `test/mocktail_weather_bloc_test.dart` | 2 | Clima obtenido (con verificación de la llamada) y tiempo agotado. |
+| `test/dashboard_edge_test.dart` | 2 | Filtro sin coincidencias y saldo negativo. |
+| `test/weather_failure_messages_test.dart` | 2 | Todo motivo de error tiene mensaje; el de red conserva el suyo. |
+| `test/s09_reto2_benchmark_data_test.dart` | 2 | Reto 2: datos deterministas y cálculo correcto con 10 000 movimientos. |
+| `integration_test/app_test.dart` | 1 | Flujo crítico en el emulador. |
+| `firestore-tests/rules.test.mjs` | 12 | Reto 1. |
+
+**Por qué `mocktail`.** El repositorio falso de las sesiones anteriores
+devuelve datos fijos; el mock permite declarar la respuesta de cada llamada
+(`when(...).thenAnswer/thenThrow`) y comprobar cuántas veces y con qué
+argumentos se llamó (`verify(...).called(1)`). No necesita generar código.
+Simular la dependencia no demuestra que la implementación real funcione: ese
+hueco lo cubren la prueba de integración y las pruebas de reglas.
+
+### Comandos
+
+```powershell
+# Unitarias y de widget
+flutter test
+
+# Integración (con el emulador encendido)
+flutter test integration_test/app_test.dart
+
+# Cobertura
+flutter test --coverage
+dart run tool/coverage_summary.dart
+
+# Reglas (Reto 1)
+npm --prefix firestore-tests install
+firebase emulators:exec --only firestore --project demo-wallet-unsaac "npm --prefix firestore-tests test"
+
+# Benchmark del panel (Reto 2)
+dart run tool/benchmark_dashboard.dart
+
+# Escaneo de secretos (Reto 3)
+gitleaks git --config .gitleaks.toml --redact -v
+```
+
+La prueba de integración usa el modo local (`FirebaseStatus.notConfigured()`):
+la cuenta de demostración y datos en memoria. No depende de la red ni toca los
+datos de Firestore. Si no hay emulador o dispositivo conectado, falla con «No
+supported devices connected»: no se reemplaza por una prueba de widget.
+
+### Documentos de D5
+
+| Documento | Contenido |
+|---|---|
+| [`docs/cobertura.md`](docs/cobertura.md) | Resumen de cobertura por capa, archivos menos cubiertos y exclusiones justificadas. |
+| [`docs/informe_rendimiento.md`](docs/informe_rendimiento.md) | Entorno, flujo medido, capturas de DevTools, números, cambios y limitaciones. |
+| [`docs/seguridad.md`](docs/seguridad.md) | Checklist, hallazgos priorizados, ofuscación y qué se guarda en el dispositivo. |
+| [`docs/escaneo_secretos.md`](docs/escaneo_secretos.md) | Reto 3. |
+| [`docs/revision_pares.md`](docs/revision_pares.md) | Revisión por pares y tres hallazgos. |
+
+### Hallazgos de seguridad corregidos
+
+| ID | Hallazgo | Corrección |
+|---|---|---|
+| S-1 | `users/{uid}` aceptaba escrituras de la dueña sin validar campos ni tamaño, aunque la app nunca escribe ese documento. | `allow create, update: if false;`. Cubierto por el Reto 1. **Hay que publicar las reglas** (`firebase deploy --only firestore:rules`). |
+| S-2 | `allowBackup` activo por defecto. | `android:allowBackup="false"`. |
+
+Pendientes con plan: firma de release propia (S10), restringir la clave de
+API en Google Cloud Console y evaluar App Check (ver `docs/seguridad.md`).
+
+### Ofuscación
+
+```bash
+flutter build apk --release --obfuscate --split-debug-info=build/symbols
+```
+
+Se guardan los símbolos de `build/symbols` (fuera del repositorio) para
+interpretar los stack traces con `flutter symbolize`. La ofuscación dificulta
+la ingeniería inversa del cliente, pero no reemplaza las reglas del servidor.
+
+### Retos de la Sesión 9
+
+| Reto | Decisión principal | Evidencia |
+|---|---|---|
+| 1 · Reglas automatizadas | Carpeta `firestore-tests/` con `@firebase/rules-unit-testing` 5 y el corredor de pruebas de Node (`node --test`), sin otras dependencias. Proyecto `demo-wallet-unsaac`: el emulador lo trata como local y nunca toca producción. 12 casos: lectura propia, ajena y sin sesión; alta válida, en ruta ajena, con tipo desconocido, monto no positivo, campo extra o autoría falsa; borrado lógico válido; cambio de autoría rechazado; documento del usuario no escribible (S-1). Requisitos: Node 20+, Firebase CLI y Java 21 (el JDK de Android Studio sirve con `JAVA_HOME`). Frente a la prueba manual de la Sesión 5 (simulador de reglas con dos usuarios): se repite en segundos, cubre más casos y detecta una regresión antes de publicar. | `firestore-tests/rules.test.mjs` |
+| 2 · Benchmark del panel | `tool/benchmark_dashboard.dart` genera 1 000 y 10 000 movimientos deterministas (`tool/benchmark_data.dart`), mide `DashboardCalculator.build` (mediana y p95 de 50 corridas tras calentar) y lo compara con `Isolate.run`, que es lo que hace `compute` (crear el isolate y copiar los datos). La decisión sobre `compute` se toma con esos números. | `docs/informe_rendimiento.md` |
+| 3 · Escaneo de secretos | gitleaks con las reglas por defecto y una única excepción justificada: la clave de API de Firebase en `firebase_options.dart`, que no es un secreto y se mitiga restringiéndola. Revisión previa del historial: nunca se versionaron `google-services.json`, keystores ni `.env`. | `docs/escaneo_secretos.md`, `.gitleaks.toml` |
+
+### Lista de D5
+
+| N.º | Verificación | Cumple |
+|---|---|---|
+| 1 | Suite de pruebas unitarias y de widget (256). | ☐ |
+| 2 | Una prueba de integración. | ☐ |
+| 3 | Cobertura generada y explicada. | ☐ |
+| 4 | Informe de rendimiento con capturas. | ☐ |
+| 5 | Checklist de seguridad. | ✔ |
+| 6 | Secretos y reglas revisados. | ☐ |
+| 7 | Ofuscación documentada. | ✔ |
+| 8 | Revisión por pares. | ☐ |
+| 9 | Hallazgos priorizados. | ✔ |
+| 10 | `flutter analyze` y pruebas en verde. | ☐ |
 
 ## Panel y gráficas (Sesión 8 · cierre de D4 y E3)
 
@@ -1111,7 +1234,12 @@ muestra el resumen.
 - Google. (2026). *Firebase documentation*. https://firebase.google.com/docs
 - Google. (2026). *Build and release an Android app*. https://docs.flutter.dev/deployment/android
 - Jiménez, A. (s. f.). *Curso de Flutter con Firebase*. Platzi. https://platzi.com/cursos/flutter-firebase/
+- Angelov, F. (2026). *mocktail* (Versión 1.0.5) [Software]. https://pub.dev/packages/mocktail
 - Dart Team. (2026). *http* (Versión 1.6.0) [Software]. https://pub.dev/packages/http
+- Firebase. (2026). *Test your Cloud Firestore Security Rules* y *@firebase/rules-unit-testing*. https://firebase.google.com/docs/firestore/security/test-rules-emulator
+- Flutter Team. (2026). *Integration testing*, *DevTools performance view* y *Obfuscate Dart code*. https://docs.flutter.dev/testing/integration-tests
+- Gitleaks. (2026). *gitleaks* [Software]. https://github.com/gitleaks/gitleaks
+- Google. (2026). *Firebase security checklist*. https://firebase.google.com/support/guides/security-checklist
 - Few, S. (2012). *Show me the numbers: Designing tables and graphs to enlighten* (2.ª ed.). Analytics Press.
 - Khoshabi, I. (2026). *fl_chart* (Versión 1.3.0) [Software]. https://pub.dev/packages/fl_chart
 - Shafranovich, Y. (2005). *Common format and MIME type for comma-separated values (CSV) files* (RFC 4180). IETF. https://www.rfc-editor.org/rfc/rfc4180
@@ -1121,6 +1249,7 @@ muestra el resumen.
 - Flutter Team. (2026). *Fetch data from the internet*. https://docs.flutter.dev/cookbook/networking/fetch-data
 - MDN Web Docs. (2026). *HTTP response status codes*. https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
 - Open-Meteo. (2026). *Documentation*. https://open-meteo.com/en/docs
+- OWASP Foundation. (2026). *Mobile application security verification standard (MASVS)*. https://mas.owasp.org/MASVS/
 - OWASP Foundation. (2026). *Secrets management cheat sheet*. https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
 
 ## Licencia y uso académico
