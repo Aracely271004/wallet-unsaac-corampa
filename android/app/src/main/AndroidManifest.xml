@@ -3,8 +3,12 @@
          La plantilla de Flutter solo lo declara en debug/profile. -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
+    <!-- Sesión 9 (hallazgo S-2): sin copia de seguridad automática. Así la
+         sesión de Firebase y las preferencias no viajan a otro dispositivo
+         restaurado desde una copia. -->
     <application
         android:label="Wallet UNSAAC"
+        android:allowBackup="false"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
