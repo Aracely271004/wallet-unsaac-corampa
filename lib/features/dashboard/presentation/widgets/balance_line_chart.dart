@@ -114,13 +114,26 @@ class BalanceLineChart extends StatelessWidget {
             sideTitles: SideTitles(
               showTitles: true,
               reservedSize: 46,
-              getTitlesWidget: (value, meta) => Padding(
-                padding: const EdgeInsets.only(right: 4),
-                child: Text(
-                  value.toStringAsFixed(0),
-                  style: TextStyle(fontSize: 9, color: scheme.onSurfaceVariant),
-                ),
-              ),
+                            getTitlesWidget: (value, meta) {
+                // Los extremos con margen (431, 460…) se encimaban con la
+                // etiqueta vecina: solo se muestran los múltiplos del
+                // intervalo.
+                final remainder = (value % meta.appliedInterval).abs();
+                final isStep =
+                    remainder < 0.01 ||
+                    (meta.appliedInterval - remainder) < 0.01;
+                if (!isStep) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: Text(
+                    value.toStringAsFixed(0),
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           bottomTitles: AxisTitles(

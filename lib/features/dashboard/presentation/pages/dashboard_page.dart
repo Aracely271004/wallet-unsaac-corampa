@@ -12,7 +12,12 @@ import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dar
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_event.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_state.dart';
-
+/// Ingresos con el mismo verde que la lista de la billetera (MovementTile);
+/// egresos con `colorScheme.error`. En el tema granate, `primary` y `error`
+/// son casi iguales y las barras no se distinguían.
+Color _incomeColor(ThemeData theme) => theme.brightness == Brightness.dark
+    ? const Color(0xFF81C784)
+    : const Color(0xFF2E7D32);
 /// Sesión 8: panel con indicadores, gráfico circular por categoría y barras
 /// por mes.
 ///
@@ -222,7 +227,9 @@ class _DashboardView extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          '${data.movementCount} movimientos en el período seleccionado',
+          '${data.movementCount} '
+          '${data.movementCount == 1 ? 'movimiento' : 'movimientos'} '
+          'en el período seleccionado',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -234,7 +241,7 @@ class _DashboardView extends StatelessWidget {
               child: _SummaryTile(
                 label: 'Ingresos',
                 value: MoneyFormat.soles(data.income),
-                color: scheme.primary,
+                color: _incomeColor(theme),
               ),
             ),
             const SizedBox(width: 8),
@@ -250,13 +257,15 @@ class _DashboardView extends StatelessWidget {
               child: _SummaryTile(
                 label: 'Saldo',
                 value: MoneyFormat.soles(data.balance),
-                color: data.balance >= 0 ? scheme.primary : scheme.error,
+                color: data.balance >= 0 ? _incomeColor(theme) : scheme.error,
               ),
             ),
           ],
         ),
         // Reto 2: variación de egresos frente al mes anterior.
-        if (data.expenseComparison case final comparison?) ...[
+        // Con el filtro «Ingresos» no hay egresos que comparar.
+        if (data.expenseComparison case final comparison?
+            when filter.type != MovementType.income) ...[
           const SizedBox(height: 8),
           ExpenseComparisonCard(comparison: comparison),
         ],
@@ -294,7 +303,8 @@ Future<void> _copyCsvOf(BuildContext context, DashboardData data) async {
     ..showSnackBar(
       SnackBar(
         content: Text(
-          'Resumen copiado como CSV (${data.byCategory.length} categorías).',
+          'Resumen copiado como CSV (${data.byCategory.length} '
+          '${data.byCategory.length == 1 ? 'categoría' : 'categorías'}).',
         ),
       ),
     );
@@ -494,7 +504,7 @@ class _MonthlyChart extends StatelessWidget {
             const SizedBox(height: 4),
             Row(
               children: [
-                _LegendDot(color: scheme.primary, label: 'Ingresos'),
+                _LegendDot(color: _incomeColor(theme), label: 'Ingresos'),
                 const SizedBox(width: 14),
                 _LegendDot(color: scheme.error, label: 'Egresos'),
               ],
@@ -566,7 +576,7 @@ class _MonthlyChart extends StatelessWidget {
                           barRods: [
                             BarChartRodData(
                               toY: data.byMonth[i].income,
-                              color: scheme.primary,
+                              color: _incomeColor(theme),
                               width: 10,
                               borderRadius: BorderRadius.circular(3),
                             ),
