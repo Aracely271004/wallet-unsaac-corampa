@@ -350,7 +350,7 @@ Las 216 pruebas de las Sesiones 1 a 7 no cambian. Total: 244.
 | 5 | Estado vacío y de error. | ✔ |
 | 6 | Pruebas de cálculo y widget. | ✔ |
 | 7 | `flutter analyze` y pruebas en verde. | ✔ |
-| 8 | README y evidencias. | ☐ |
+| 8 | README y evidencias. | ✔ |
 
 ### Lista de E3
 
