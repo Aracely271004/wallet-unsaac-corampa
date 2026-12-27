@@ -68,7 +68,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.12.2 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 244 pruebas: 216 de las Sesiones 1–7, verificadas en verde, y 28 de la Sesión 8) |
+| `flutter test` | +244: All tests passed! (216 de las Sesiones 1–7 y 28 de la Sesión 8) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
@@ -349,7 +349,7 @@ Las 216 pruebas de las Sesiones 1 a 7 no cambian. Total: 244.
 | 4 | Filtros por tipo y fecha. | ✔ |
 | 5 | Estado vacío y de error. | ✔ |
 | 6 | Pruebas de cálculo y widget. | ✔ |
-| 7 | `flutter analyze` y pruebas en verde. | ☐ |
+| 7 | `flutter analyze` y pruebas en verde. | ✔ |
 | 8 | README y evidencias. | ☐ |
 
 ### Lista de E3
