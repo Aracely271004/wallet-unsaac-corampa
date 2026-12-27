@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/core/utils/money.dart';
 import 'package:wallet_unsaac/features/dashboard/domain/entities/dashboard_data.dart';
+import 'package:wallet_unsaac/features/dashboard/presentation/widgets/balance_line_chart.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 import 'package:wallet_unsaac/features/wallet/presentation/blocs/movements/movements_bloc.dart';
@@ -254,6 +255,9 @@ class _DashboardView extends StatelessWidget {
         RepaintBoundary(child: _CategoryChart(data: data)),
         const SizedBox(height: 16),
         RepaintBoundary(child: _MonthlyChart(data: data)),
+        const SizedBox(height: 16),
+        // Reto 1: saldo acumulado por día.
+        RepaintBoundary(child: BalanceLineChart(points: data.dailyBalance)),
       ],
     );
   }

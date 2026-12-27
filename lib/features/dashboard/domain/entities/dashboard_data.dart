@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:wallet_unsaac/features/dashboard/domain/entities/balance_point.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/movement.dart';
 import 'package:wallet_unsaac/features/wallet/domain/entities/wallet_summary.dart';
 
@@ -65,6 +66,7 @@ class DashboardData extends Equatable {
     required this.byCategory,
     required this.byMonth,
     required this.movementCount,
+    this.dailyBalance = const [],
   });
 
   final double income;
@@ -73,6 +75,9 @@ class DashboardData extends Equatable {
   final List<CategoryTotal> byCategory;
   final List<MonthlyTotal> byMonth;
   final int movementCount;
+
+  /// Reto 1: saldo acumulado por día del conjunto filtrado.
+  final List<BalancePoint> dailyBalance;
 
   bool get isEmpty => movementCount == 0;
 
@@ -101,6 +106,7 @@ class DashboardData extends Equatable {
     byCategory,
     byMonth,
     movementCount,
+    dailyBalance,
   ];
 }
 
@@ -223,6 +229,8 @@ abstract final class DashboardCalculator {
       byCategory: byCategory,
       byMonth: byMonth,
       movementCount: filtered.length,
+      // Reto 1: la serie usa los mismos movimientos filtrados.
+      dailyBalance: BalanceSeries.build(filtered),
     );
   }
 }
