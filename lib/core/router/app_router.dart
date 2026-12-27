@@ -9,6 +9,7 @@ import 'package:wallet_unsaac/features/auth/presentation/pages/login_page.dart';
 import 'package:wallet_unsaac/features/auth/presentation/pages/register_page.dart';
 import 'package:wallet_unsaac/features/auth/presentation/pages/route_error_page.dart';
 import 'package:wallet_unsaac/features/auth/presentation/pages/splash_page.dart';
+import 'package:wallet_unsaac/features/dashboard/presentation/pages/dashboard_page.dart';
 import 'package:wallet_unsaac/features/navigation/presentation/pages/profile_page.dart';
 import 'package:wallet_unsaac/features/navigation/presentation/widgets/shell_scaffold.dart';
 import 'package:wallet_unsaac/features/settings/presentation/pages/settings_page.dart';
@@ -153,6 +154,18 @@ class AppRouter {
                 name: AppRoutes.homeName,
                 builder: (context, state) =>
                     WalletHomePage(firebaseStatus: _firebaseStatus),
+              ),
+            ],
+          ),
+          // Sesión 8: el panel es la segunda rama. Observa el mismo
+          // MovementsBloc de la billetera; el shell conserva su filtro al
+          // cambiar de pestaña.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.dashboard,
+                name: AppRoutes.dashboardName,
+                builder: (context, state) => const DashboardPage(),
               ),
             ],
           ),

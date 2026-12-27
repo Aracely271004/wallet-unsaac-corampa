@@ -8,6 +8,9 @@ abstract final class AppRoutes {
   static const String register = '/register';
   static const String home = '/home';
   static const String profile = '/profile';
+
+  /// Sesión 8: pestaña «Panel», segunda rama del shell.
+  static const String dashboard = '/dashboard';
   static const String movementDetail = '/movement/:id';
 
   /// Sesión 6 · Reto 3: papelera (privada, fuera del shell).
@@ -24,6 +27,7 @@ abstract final class AppRoutes {
   static const String registerName = 'register';
   static const String homeName = 'home';
   static const String profileName = 'profile';
+  static const String dashboardName = 'dashboard';
   static const String movementDetailName = 'movementDetail';
   static const String trashName = 'trash';
   static const String settingsName = 'settings';
