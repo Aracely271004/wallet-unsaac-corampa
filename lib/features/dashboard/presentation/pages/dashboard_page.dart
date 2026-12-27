@@ -1,7 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wallet_unsaac/core/utils/money.dart';
+import 'package:wallet_unsaac/features/dashboard/domain/dashboard_csv.dart';
 import 'package:wallet_unsaac/features/dashboard/domain/entities/dashboard_data.dart';
 import 'package:wallet_unsaac/features/dashboard/presentation/widgets/balance_line_chart.dart';
 import 'package:wallet_unsaac/features/dashboard/presentation/widgets/expense_comparison_card.dart';
@@ -151,6 +153,8 @@ class _DashboardView extends StatelessWidget {
   final ValueChanged<DashboardFilter> onFilterChanged;
   final VoidCallback onPickRange;
 
+  Future<void> _copyCsv(BuildContext context) => _copyCsvOf(context, data);
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -259,6 +263,17 @@ class _DashboardView extends StatelessWidget {
         const SizedBox(height: 16),
         // Paso 12: cada gráfica repinta por separado de la lista.
         RepaintBoundary(child: _CategoryChart(data: data)),
+        // Reto 3: copia el resumen por categoría como CSV.
+        if (!data.isEmpty)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const Key('dashboard_export_csv'),
+              onPressed: () => _copyCsv(context),
+              icon: const Icon(Icons.content_copy_rounded, size: 18),
+              label: const Text('Copiar CSV'),
+            ),
+          ),
         const SizedBox(height: 16),
         RepaintBoundary(child: _MonthlyChart(data: data)),
         const SizedBox(height: 16),
@@ -267,6 +282,22 @@ class _DashboardView extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Reto 3: el CSV se copia al portapapeles; no se escribe ningún archivo ni
+/// se agrega una dependencia nueva.
+Future<void> _copyCsvOf(BuildContext context, DashboardData data) async {
+  await Clipboard.setData(ClipboardData(text: DashboardCsv.categories(data)));
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(
+          'Resumen copiado como CSV (${data.byCategory.length} categorías).',
+        ),
+      ),
+    );
 }
 
 class _SummaryTile extends StatelessWidget {
