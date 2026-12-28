@@ -11,12 +11,26 @@ useDefault = true
 
 [allowlist]
 description = """
-lib/firebase_options.dart contiene la clave de API de Firebase para Android
-(regla gcp-api-key). No es un secreto: identifica el proyecto ante Google y va
-dentro de cualquier APK. Los datos los protegen las reglas de Firestore y la
-autenticación; la clave se restringe en Google Cloud Console (paquete Android
-y SHA-1). Cualquier otra coincidencia en cualquier otro archivo sí se reporta.
+Excepciones revisadas una por una (Sesión 9, Reto 3):
+1. lib/firebase_options.dart y android/app/google-services.json: la clave de
+   API de Firebase para Android (gcp-api-key). No es un secreto: identifica el
+   proyecto y va dentro de cualquier APK; los datos los protegen las reglas y
+   la autenticación, y la clave se restringe en Google Cloud Console.
+   google-services.json además está en .gitignore y nunca se versionó.
+2. build/ y .dart_tool/: compilados generados por Flutter que copian
+   firebase_options.dart. Están en .gitignore.
+3. "clave-de-prueba-123": clave ficticia de las pruebas del Reto 3 de la
+   Sesión 7 (test/s07_reto3_servicio_autenticado_test.dart).
+Cualquier otra coincidencia sí se reporta.
 """
+# [\\/] acepta / y \ para que funcione igual en Windows.
 paths = [
-  '''lib/firebase_options\.dart''',
+  '''lib[\\/]firebase_options\.dart$''',
+  '''android[\\/]app[\\/]google-services\.json$''',
+  '''(^|[\\/])build[\\/]''',
+  '''(^|[\\/])\.dart_tool[\\/]''',
+  '''firestore-tests[\\/]node_modules[\\/]''',
+]
+regexes = [
+  '''^clave-de-prueba-123$''',
 ]
