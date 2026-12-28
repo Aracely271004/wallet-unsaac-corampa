@@ -320,6 +320,7 @@ supported devices connected»: no se reemplaza por una prueba de widget.
 | [`docs/seguridad.md`](docs/seguridad.md) | Checklist, hallazgos priorizados, ofuscación y qué se guarda en el dispositivo. |
 | [`docs/escaneo_secretos.md`](docs/escaneo_secretos.md) | Reto 3. |
 | [`docs/revision_pares.md`](docs/revision_pares.md) | Revisión por pares y tres hallazgos. |
+| [`docs/guia_revision_pares.md`](docs/guia_revision_pares.md) | Instrucciones para quien revisa: comandos, qué leer y plantilla de respuesta. |
 | [`docs/img/`](docs/img) | Capturas de DevTools citadas en el informe de rendimiento. |
 
 ### Hallazgos de seguridad corregidos

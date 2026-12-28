@@ -4,7 +4,10 @@
 |---|---|
 | Revisora / revisor | _Anotar nombre_ |
 | Repositorio revisado | `wallet-unsaac-corampa`, rama `sesion-09` |
+| Commit revisado | _Anotar_ |
 | Fecha | _Anotar_ |
+
+Instrucciones para quien revisa: [`guia_revision_pares.md`](guia_revision_pares.md).
 
 ## Lo que se ejecutó
 
@@ -14,6 +17,7 @@
 | `flutter test` | _Anotar_ |
 | Checklist de `docs/seguridad.md` | _Anotar: puntos revisados y observaciones_ |
 | `docs/informe_rendimiento.md` | _Anotar: ¿tiene capturas y números?_ |
+| Verificaciones opcionales (benchmark, cobertura, reglas, gitleaks) | _Anotar las que se ejecutaron y su resultado_ |
 
 ## Tres hallazgos priorizados
 
