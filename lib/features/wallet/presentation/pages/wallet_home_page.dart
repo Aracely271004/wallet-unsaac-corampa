@@ -234,8 +234,6 @@ class WalletHomePage extends StatelessWidget {
                   ready: ready,
                   hidden: privacy.hidden,
                   firebaseStatus: firebaseStatus,
-                  onToggleVisibility: () =>
-                      context.read<PrivacyCubit>().toggle(),
                   onAdd: () => _openMovementForm(context),
                   onEdit: (movement) =>
                       _openMovementForm(context, movement: movement),
@@ -365,7 +363,6 @@ class _MovementsView extends StatelessWidget {
     required this.ready,
     required this.hidden,
     required this.firebaseStatus,
-    required this.onToggleVisibility,
     required this.onAdd,
     required this.onEdit,
     required this.onDelete,
@@ -374,7 +371,6 @@ class _MovementsView extends StatelessWidget {
   final MovementsReady ready;
   final bool hidden;
   final FirebaseStatus firebaseStatus;
-  final VoidCallback onToggleVisibility;
   final VoidCallback onAdd;
   final ValueChanged<Movement> onEdit;
   final ValueChanged<Movement> onDelete;
@@ -398,17 +394,10 @@ class _MovementsView extends StatelessWidget {
         style: TextStyle(color: theme.colorScheme.onSurfaceVariant),
       ),
       const SizedBox(height: 20),
-      // Sesión 6: el saldo solo se reconstruye cuando cambia el resumen; el
-      // filtro o el indicador de guardado no lo afectan. El cálculo vive en
-      // WalletSummary (dominio), no aquí.
-      BlocSelector<MovementsBloc, MovementsState, WalletSummary?>(
-        selector: (state) => state is MovementsReady ? state.summary : null,
-        builder: (context, selected) => BalanceCard(
-          summary: selected ?? summary,
-          hideBalance: hidden,
-          onToggleVisibility: onToggleVisibility,
-        ),
-      ),
+      // Sesión 9 (DevTools): `const` para que esta vista no la reconstruya
+      // al buscar o filtrar; la sección escucha sola el resumen y la
+      // privacidad.
+      const _BalanceSection(),
       // Reto 2 (Sesión 2): indicador dentro del estado Ready.
       if (ready.isSaving) const _SavingIndicator(),
       const SizedBox(height: 28),
@@ -533,6 +522,41 @@ class _MovementsView extends StatelessWidget {
         ...header,
         ...footer,
       ],
+    );
+  }
+}
+
+/// Sesión 9: tarjeta de saldo que solo se reconstruye cuando cambia el
+/// resumen o la privacidad.
+///
+/// Antes, el `BlocSelector` vivía dentro de `_MovementsView`: cada letra de
+/// la búsqueda reconstruía la vista y, con ella, el `BalanceCard` (Rebuild
+/// Stats: 7 de 7). Al ser `const`, el padre entrega siempre la misma
+/// instancia y Flutter omite su `build`.
+class _BalanceSection extends StatelessWidget {
+  const _BalanceSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<MovementsBloc, MovementsState>(
+      // Un fallo pasajero no cambia el saldo mostrado: solo se reconstruye
+      // con un resumen nuevo.
+      buildWhen: (previous, current) =>
+          current is MovementsReady &&
+          (previous is! MovementsReady ||
+              !identical(previous.summary, current.summary)),
+      builder: (context, state) {
+        if (state is! MovementsReady) return const SizedBox.shrink();
+        final WalletSummary summary = state.summary;
+        return BlocSelector<PrivacyCubit, PrivacyState, bool>(
+          selector: (privacy) => privacy.hidden,
+          builder: (context, hidden) => BalanceCard(
+            summary: summary,
+            hideBalance: hidden,
+            onToggleVisibility: () => context.read<PrivacyCubit>().toggle(),
+          ),
+        );
+      },
     );
   }
 }
