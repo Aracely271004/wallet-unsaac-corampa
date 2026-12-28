@@ -77,9 +77,11 @@ Firestore se incorpora en la Sesión 5.
 
 | Verificación | Resultado |
 |---|---|
-| `flutter --version` | Flutter 3.44.9 · Dart 3.12.2 (canal estable) |
+| `flutter --version` | Flutter 3.44.9 · Dart 3.13.4 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | _Anotar: «+N: All tests passed!»_ (según el conteo por archivo, 256 pruebas: 244 de las Sesiones 1–8, verificadas en verde, y 12 de la Sesión 9) |
+| `flutter test` | 03:35 +258: All tests passed! (244 de las Sesiones 1–8 y 14 de la Sesión 9) |
+| Prueba de integración | 01:17 +1: All tests passed! (emulador Pixel 7) |
+| Reglas de Firestore (Reto 1) | 12 aprobadas, 0 fallidas (emulador) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
@@ -234,7 +236,7 @@ El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
 
 | Nivel | Cantidad | Qué cubre | Dependencias |
 |---|---|---|---|
-| Unitarias (dominio, blocs, repositorios) | La mayoría de las 256 | Cálculos, mapeadores, mensajes, blocs con `bloc_test`, repositorios HTTP con `MockClient`. | Simuladas: repositorios falsos o `mocktail`. |
+| Unitarias (dominio, blocs, repositorios) | La mayoría de las 258 | Cálculos, mapeadores, mensajes, blocs con `bloc_test`, repositorios HTTP con `MockClient`. | Simuladas: repositorios falsos o `mocktail`. |
 | Widget | Una o varias por pantalla | Estados de carga, vacío, error y datos; formularios; filtros; navegación. | Repositorios en memoria. |
 | Integración | 1 | Acceso → billetera → panel, en el emulador. | App real en modo local. |
 | Reglas (Reto 1) | 12 (Node) | `firestore.rules` contra el emulador de Firestore. | Emulador, nunca producción. |
@@ -248,6 +250,7 @@ El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
 | `test/dashboard_edge_test.dart` | 2 | Filtro sin coincidencias y saldo negativo. |
 | `test/weather_failure_messages_test.dart` | 2 | Todo motivo de error tiene mensaje; el de red conserva el suyo. |
 | `test/s09_reto2_benchmark_data_test.dart` | 2 | Reto 2: datos deterministas y cálculo correcto con 10 000 movimientos. |
+| `test/s09_balance_rebuild_test.dart` | 2 | Hallazgo R-4: buscar no reconstruye la tarjeta de saldo; ocultar el saldo sí. |
 | `integration_test/app_test.dart` | 1 | Flujo crítico en el emulador. |
 | `firestore-tests/rules.test.mjs` | 12 | Reto 1. |
 
@@ -271,16 +274,37 @@ flutter test integration_test/app_test.dart
 flutter test --coverage
 dart run tool/coverage_summary.dart
 
-# Reglas (Reto 1)
-npm --prefix firestore-tests install
-firebase emulators:exec --only firestore --project demo-wallet-unsaac "npm --prefix firestore-tests test"
+# Reglas (Reto 1): instalar las dependencias una vez
+cd firestore-tests; npm install; cd ..
+# y correrlas contra el emulador (puerto 8085, ver firebase.json)
+firebase emulators:exec --only firestore --project demo-wallet-unsaac "node --test firestore-tests/rules.test.mjs"
 
 # Benchmark del panel (Reto 2)
 dart run tool/benchmark_dashboard.dart
 
-# Escaneo de secretos (Reto 3)
-gitleaks git --config .gitleaks.toml --redact -v
+# Escaneo de secretos (Reto 3), con gitleaks descomprimido en tools\gitleaks
+& "$env:USERPROFILE\tools\gitleaks\gitleaks.exe" git --config .gitleaks.toml --redact -v
+& "$env:USERPROFILE\tools\gitleaks\gitleaks.exe" dir . --config .gitleaks.toml --redact -v
 ```
+
+**Notas para Windows**
+
+- El emulador de Firestore necesita **Java 21**. Si `java -version` muestra
+  una versión anterior, se puede usar el JDK que trae Android Studio solo en
+  esa terminal:
+
+  ```powershell
+  $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+  $env:Path = "$env:JAVA_HOME\bin;$env:Path"
+  ```
+
+- `npm --prefix firestore-tests …` no funcionó en PowerShell; por eso se entra
+  a la carpeta para instalar y se llama a `node --test` con la ruta completa.
+- El puerto 8080 estaba ocupado en la PC; el emulador usa el **8085**.
+- No ejecutar `npm audit fix --force` en `firestore-tests/` (hallazgo S-7 de
+  `docs/seguridad.md`).
+- La medición con DevTools se hizo en un teléfono (TECNO KJ5) con depuración
+  USB: el modo profile no funciona en el emulador.
 
 La prueba de integración usa el modo local (`FirebaseStatus.notConfigured()`):
 la cuenta de demostración y datos en memoria. No depende de la red ni toca los
@@ -296,6 +320,7 @@ supported devices connected»: no se reemplaza por una prueba de widget.
 | [`docs/seguridad.md`](docs/seguridad.md) | Checklist, hallazgos priorizados, ofuscación y qué se guarda en el dispositivo. |
 | [`docs/escaneo_secretos.md`](docs/escaneo_secretos.md) | Reto 3. |
 | [`docs/revision_pares.md`](docs/revision_pares.md) | Revisión por pares y tres hallazgos. |
+| [`docs/img/`](docs/img) | Capturas de DevTools citadas en el informe de rendimiento. |
 
 ### Hallazgos de seguridad corregidos
 
@@ -306,6 +331,17 @@ supported devices connected»: no se reemplaza por una prueba de widget.
 
 Pendientes con plan: firma de release propia (S10), restringir la clave de
 API en Google Cloud Console y evaluar App Check (ver `docs/seguridad.md`).
+
+### Hallazgos de rendimiento corregidos
+
+| ID | Hallazgo | Corrección | Efecto |
+|---|---|---|---|
+| R-1 | Con 10 000 movimientos, el cálculo del panel tardaba ~90 ms: un `DateTime` local y una clave de texto por movimiento. | Claves enteras por día y mes. | Mediana de 89,9 a 5,0 ms. |
+| R-4 | La tarjeta de saldo se reconstruía con cada letra de la búsqueda (DevTools, *Rebuild Stats*). | `const _BalanceSection()` que escucha sola el resumen y la privacidad. | De 7 a 1 reconstrucción. |
+
+Con el cálculo corregido no se usa `compute`: en el mismo hilo tarda 5 ms con
+10 000 movimientos y con `Isolate.run`, 7,9 ms. Detalle y capturas en
+`docs/informe_rendimiento.md`.
 
 ### Ofuscación
 
@@ -322,23 +358,23 @@ la ingeniería inversa del cliente, pero no reemplaza las reglas del servidor.
 | Reto | Decisión principal | Evidencia |
 |---|---|---|
 | 1 · Reglas automatizadas | Carpeta `firestore-tests/` con `@firebase/rules-unit-testing` 5 y el corredor de pruebas de Node (`node --test`), sin otras dependencias. Proyecto `demo-wallet-unsaac`: el emulador lo trata como local y nunca toca producción. 12 casos: lectura propia, ajena y sin sesión; alta válida, en ruta ajena, con tipo desconocido, monto no positivo, campo extra o autoría falsa; borrado lógico válido; cambio de autoría rechazado; documento del usuario no escribible (S-1). Requisitos: Node 20+, Firebase CLI y Java 21 (el JDK de Android Studio sirve con `JAVA_HOME`). Frente a la prueba manual de la Sesión 5 (simulador de reglas con dos usuarios): se repite en segundos, cubre más casos y detecta una regresión antes de publicar. | `firestore-tests/rules.test.mjs` |
-| 2 · Benchmark del panel | `tool/benchmark_dashboard.dart` genera 1 000 y 10 000 movimientos deterministas (`tool/benchmark_data.dart`), mide `DashboardCalculator.build` (mediana y p95 de 50 corridas tras calentar) y lo compara con `Isolate.run`, que es lo que hace `compute` (crear el isolate y copiar los datos). La decisión sobre `compute` se toma con esos números. | `docs/informe_rendimiento.md` |
-| 3 · Escaneo de secretos | gitleaks con las reglas por defecto y una única excepción justificada: la clave de API de Firebase en `firebase_options.dart`, que no es un secreto y se mitiga restringiéndola. Revisión previa del historial: nunca se versionaron `google-services.json`, keystores ni `.env`. | `docs/escaneo_secretos.md`, `.gitleaks.toml` |
+| 2 · Benchmark del panel | `tool/benchmark_dashboard.dart` genera 1 000 y 10 000 movimientos deterministas (`tool/benchmark_data.dart`), mide `DashboardCalculator.build` (mediana y p95 de 50 corridas tras calentar) y lo compara con `Isolate.run`, que es lo que hace `compute` (crear el isolate y copiar los datos). El benchmark reveló el hallazgo R-1 (de 89,9 a 5,0 ms con 10 000 movimientos tras corregirlo). Decisión: **sin `compute`**, porque `Isolate.run` (7,9 ms) cuesta más que calcular en el mismo hilo (5,0 ms). | `docs/informe_rendimiento.md` |
+| 3 · Escaneo de secretos | gitleaks 8.30.1 con las reglas por defecto y tres excepciones revisadas: la clave de API de Firebase (no es un secreto; se mitiga restringiéndola), los compilados de `build/` y `.dart_tool/`, y la clave ficticia de las pruebas de la Sesión 7. Resultado final: historial (96 commits) y árbol sin secretos. Nunca se versionaron `google-services.json`, keystores ni `.env`. | `docs/escaneo_secretos.md`, `.gitleaks.toml` |
 
 ### Lista de D5
 
 | N.º | Verificación | Cumple |
 |---|---|---|
-| 1 | Suite de pruebas unitarias y de widget (256). | ☐ |
-| 2 | Una prueba de integración. | ☐ |
-| 3 | Cobertura generada y explicada. | ☐ |
-| 4 | Informe de rendimiento con capturas. | ☐ |
+| 1 | Suite de pruebas unitarias y de widget (258). | ✔ |
+| 2 | Una prueba de integración. | ✔ |
+| 3 | Cobertura generada y explicada (85,9 %). | ✔ |
+| 4 | Informe de rendimiento con capturas. | ✔ |
 | 5 | Checklist de seguridad. | ✔ |
-| 6 | Secretos y reglas revisados. | ☐ |
+| 6 | Secretos y reglas revisados. | ✔ |
 | 7 | Ofuscación documentada. | ✔ |
 | 8 | Revisión por pares. | ☐ |
 | 9 | Hallazgos priorizados. | ✔ |
-| 10 | `flutter analyze` y pruebas en verde. | ☐ |
+| 10 | `flutter analyze` y pruebas en verde. | ✔ |
 
 ## Panel y gráficas (Sesión 8 · cierre de D4 y E3)
 

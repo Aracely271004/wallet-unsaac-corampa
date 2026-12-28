@@ -3,9 +3,10 @@
 // Corren contra el emulador de Firestore, nunca contra producción: el
 // proyecto «demo-…» no existe en la nube y el emulador lo trata como local.
 //
-// Desde la raíz del repositorio:
-//   npm --prefix firestore-tests install
-//   firebase emulators:exec --only firestore --project demo-wallet-unsaac "npm --prefix firestore-tests test"
+// Instalar las dependencias (una vez):
+//   cd firestore-tests; npm install; cd ..
+// Desde la raíz del repositorio (emulador en el puerto 8085, ver firebase.json):
+//   firebase emulators:exec --only firestore --project demo-wallet-unsaac "node --test firestore-tests/rules.test.mjs"
 import { after, before, beforeEach, test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import {

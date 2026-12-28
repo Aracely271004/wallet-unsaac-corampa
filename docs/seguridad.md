@@ -24,6 +24,7 @@ con el OWASP MASVS (OWASP Foundation, 2026).
 | 14 | Ofuscación documentada. | ✔ | Sección «Ofuscación». |
 | 15 | Firma de release propia. | ☐ | Hallazgo S-3, se resuelve en la Sesión 10. |
 | 16 | App Check. | ☐ | Hallazgo S-5, fuera del alcance del curso. |
+| 17 | Dependencias de desarrollo revisadas. | ✔ (documentado) | Hallazgo S-7: avisos de `npm audit` solo en `firestore-tests/`, fuera del APK. |
 
 ## Hallazgos y correcciones
 
@@ -38,6 +39,7 @@ inestables, luego rendimiento.
 | S-4 | Baja | La clave de API de Firebase está en `firebase_options.dart`. No es un secreto, pero sin restricciones podría usarse con otras APIs del proyecto. | Restringirla en Google Cloud Console a la app Android (paquete y SHA-1) y a las APIs de Firebase. | Recomendado |
 | S-5 | Baja | Sin App Check: un cliente modificado con la clave del proyecto puede llamar a Firestore (las reglas siguen aplicando). | Evaluar Firebase App Check con Play Integrity al publicar. | Pendiente |
 | S-6 | Baja | `category` acepta cadena vacía en las reglas (el formulario sí la exige). | Agregar `data.category.size() > 0` si se abre otro cliente. | Documentado |
+| S-7 | Baja | `npm install` en `firestore-tests/` reporta 5 vulnerabilidades altas en dependencias transitivas de `@firebase/rules-unit-testing` y `firebase`. Son dependencias **de desarrollo**: solo corren en la PC contra el emulador y no van en el APK. | No ejecutar `npm audit fix --force`: cambia versiones mayores y puede romper las pruebas de reglas. Actualizar `@firebase/rules-unit-testing` y `firebase` cuando publiquen versiones corregidas y volver a correr el Reto 1. | Documentado |
 
 ## Ofuscación
 

@@ -1,7 +1,7 @@
 # Reto 3 (Sesión 9): configuración de gitleaks para Wallet UNSAAC.
 #
-# Usa todas las reglas por defecto de gitleaks y solo exceptúa un archivo,
-# con su justificación. Uso (gitleaks 8.19 o superior):
+# Usa todas las reglas por defecto de gitleaks y solo exceptúa lo que se
+# revisó y justificó en la descripción. Uso (gitleaks 8.19 o superior):
 #   gitleaks git --config .gitleaks.toml --redact -v     # todo el historial
 #   gitleaks dir . --config .gitleaks.toml --redact -v   # árbol actual
 title = "Wallet UNSAAC"
