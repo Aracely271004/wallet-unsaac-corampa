@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wallet_unsaac/core/config/app_info.dart';
 import 'package:wallet_unsaac/core/config/firebase_status.dart';
 import 'package:wallet_unsaac/core/router/app_routes.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
@@ -506,8 +507,8 @@ class _MovementsView extends StatelessWidget {
       Center(
         child: Text(
           firebaseStatus.isReady
-              ? 'Datos en Cloud Firestore · Wallet UNSAAC 2.0.0'
-              : 'Datos de demostración · Wallet UNSAAC 2.0.0',
+              ? 'Datos en Cloud Firestore · Wallet UNSAAC ${AppInfo.version}'
+              : 'Datos de demostración · Wallet UNSAAC ${AppInfo.version}',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

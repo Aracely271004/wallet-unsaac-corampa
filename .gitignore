@@ -50,6 +50,9 @@ ios/Runner/GoogleService-Info.plist
 **/key.properties
 *.jks
 *.keystore
+# Sesión 10: carpeta del almacén de claves de release (solo local, con respaldo
+# fuera del equipo). La plantilla android/key.properties.example sí se versiona.
+/android/keystore/
 **/serviceAccountKey.json
 
 # Nota: lib/firebase_options.dart NO se ignora porque el curso parte de una

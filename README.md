@@ -1,14 +1,21 @@
-# Wallet UNSAAC — Sesión 9: pruebas, rendimiento y seguridad (D5)
+# Wallet UNSAAC — Sesión 10: publicación en Google Play y cierre (E4)
 
 Aplicativo de finanzas personales del curso **Desarrollo de Software II
 (IF616BIN)** de la Escuela Profesional de Ingeniería Informática y de Sistemas
 de la UNSAAC.
 
 Autora: **Aracely Fiorela Corampa Palacios** (código 222067).
-Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-09` · ramas
+Repositorio: `wallet-unsaac-corampa` · rama de trabajo `sesion-10` · ramas
 de los retos de la Sesión 9: `s09-reto-1` … `s09-reto-3` (Sesión 8:
 `s08-reto-N`; Sesión 7: `s07-reto-N`; Sesión 6: `s06-reto-N`; Sesión 5: `s05-reto-N`; Sesión 4:
 `s04-reto-N`; Sesión 3: `s03-reto-N`; Sesión 2: `reto-1` … `reto-4`).
+
+**Sesión 10 (miércoles 16 de diciembre de 2026):** la app se prepara para
+Google Play. Versión `10.0.0+10`, firma de release con un keystore propio
+leído desde `android/key.properties` (ninguno de los dos se versiona), App
+Bundle ofuscado y verificado con bundletool, y la configuración de Play
+Console para la pista de prueba interna. Se cierra el hallazgo S-3 de la
+Sesión 9. Ver [Publicación (Sesión 10 · E4)](#publicación-sesión-10--e4).
 
 **Sesión 9 (lunes 14 de diciembre de 2026):** la sesión no agrega una
 pantalla: agrega calidad. Pruebas con dependencias simuladas por `mocktail`
@@ -229,6 +236,29 @@ presentation → domain ← data
 - `domain` no importa Flutter, Firebase ni HTTP.
 
 El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
+
+## Publicación (Sesión 10 · E4)
+
+| Archivo | Cambio |
+|---|---|
+| `pubspec.yaml` | `version: 10.0.0+10` (versionName 10.0.0, versionCode 10). |
+| `lib/core/config/app_info.dart` | Versión visible al pie de la billetera; antes decía «2.0.0» escrito a mano. |
+| `android/key.properties.example` | Plantilla de credenciales de firma, sin contraseñas reales. |
+| `android/app/build.gradle.kts` | Firma de release si existe `android/key.properties`; si no, firma de depuración y una advertencia de Gradle. |
+| `.gitignore` | Agrega `/android/keystore/` (ya cubría `key.properties`, `*.jks` y `*.keystore`). |
+| `test/s10_version_test.dart` | 3 pruebas: formato de la versión, versión visible igual a `pubspec.yaml`, archivos de firma ignorados y plantilla presente. |
+| [`docs/publicacion.md`](docs/publicacion.md) | Paso a paso en PowerShell: keystore, `key.properties`, AAB, verificación de firma, bundletool, reglas, Play Console y errores frecuentes. |
+| [`docs/checklist_publicacion.md`](docs/checklist_publicacion.md) | Checklist con la evidencia de cada punto. |
+
+**Compilar el AAB firmado** (con `android/key.properties` creado):
+
+```powershell
+flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+```
+
+Sin `key.properties` el comando funciona igual, pero firma con la clave de
+depuración: ese AAB no se sube a Play. La firma se verifica con
+`keytool -printcert -jarfile` (paso 6 de `docs/publicacion.md`).
 
 ## Pruebas, rendimiento y seguridad (Sesión 9 · D5)
 
