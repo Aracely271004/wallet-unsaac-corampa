@@ -20,7 +20,7 @@ teléfono no muestran correos personales ni contraseñas.
 | 13 | Instalación desde Play verificada. | No aplica (punto 9). Sustituto: APK universal del mismo AAB instalado con bundletool (punto 7). | — |
 | 14 | Manuales, guion del video y póster. | Manuales, guion y estructura del póster en `docs/`. Póster A3 diseñado; pendiente: grabar el video, agregar su QR al póster y exportarlo. | ☐ |
 | 15 | `flutter analyze` y pruebas en verde. | 29/12/2026: «No issues found!» y «02:29 +262: All tests passed!». | ✔ |
-| 16 | Sin secretos en el repositorio. | gitleaks sobre el historial: `no leaks found`. | ☐ |
+| 16 | Sin secretos en el repositorio. | gitleaks 8.30.1 el 29/12/2026 en `sesion-10`: historial (108 commits) y carpeta (~1 MB, con `key.properties` y el keystore locales presentes), «no leaks found» en ambos. | ✔ |
 
 Los puntos 9 a 13 no aplican porque el grupo no tiene cuenta de
 desarrollador. La evidencia de publicación es el AAB firmado y el APK

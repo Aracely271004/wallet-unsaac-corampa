@@ -89,6 +89,8 @@ Cualquier otra coincidencia sí se reporta.
 | `gitleaks dir .`, primera corrida | 27/12/2026 | 10 coincidencias: `google-services.json` local y compilados `.dill` de `build/` y `.dart_tool/` (excepciones 1 y 2). |
 | `gitleaks git`, con `.gitleaks.toml` | 27/12/2026 | 96 commits revisados, **no leaks found**. |
 | `gitleaks dir .`, con `.gitleaks.toml` | 27/12/2026 | ~946 KB revisados, **no leaks found**. |
+| `gitleaks git`, rama `sesion-10` | 29/12/2026 | 108 commits revisados, **no leaks found**. |
+| `gitleaks dir .`, rama `sesion-10` (con `android/key.properties` y el keystore en la PC) | 29/12/2026 | ~1 MB revisado, **no leaks found**. |
 
 Ninguna coincidencia fue un secreto real, así que no hubo nada que rotar.
 
