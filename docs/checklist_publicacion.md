@@ -13,15 +13,16 @@ teléfono no muestran correos personales ni contraseñas.
 | 6 | Firma del AAB verificada (no `CN=Android Debug`). | `keytool -printcert -jarfile`: propietario y emisor `CN=Aracely Corampa Palacios … C=PE`; SHA-256 `A1:DD:C1:4F:34:BE:7B:44:11:49:A6:76:72:0A:9E:14:65:29:81:09:90:EF:FB:09:CD:67:89:E8:4E:0D:AC:76`, igual a la del keystore. | ✔ |
 | 7 | AAB verificado con bundletool (APK universal instalado; targetSdk ≥ 36). | bundletool 1.18.3: `targetSdkVersion` 36; APK universal instalado en el TECNO KJ5. Flujo probado: inicio de sesión, editar movimiento, clima, tipo de cambio, panel, CSV y cierre de sesión (`docs/img/s10-*.png`). | ✔ |
 | 8 | Reglas de Firestore publicadas (incluye S-1). | `firebase deploy --only firestore:rules` el 29/12/2026: «Deploy complete!» en `wallet-unsaac-corampa`. | ✔ |
-| 9 | App creada en Play Console. | Captura. | ☐ |
-| 10 | Ficha completa. | Captura. | ☐ |
-| 11 | Seguridad de datos y clasificación de contenido. | Capturas; tabla de `docs/publicacion.md`. | ☐ |
-| 12 | AAB en la pista de prueba interna. | Captura de la versión. | ☐ |
-| 13 | Instalación desde Play verificada. | Captura del teléfono. | ☐ |
-| 14 | Manuales, guion del video y póster. | `docs/manual_usuario.md`, `docs/manual_tecnico.md`, `docs/guion_video.md`, `docs/poster.md`. | ☐ |
-| 15 | `flutter analyze` y pruebas en verde. | Salida de ambos comandos. | ☐ |
+| 9 | App creada en Play Console. | No aplica: ningún integrante del grupo tiene cuenta de desarrollador (la guía de teoría, p. 2, indica que la publicación no forma parte de la calificación). | — |
+| 10 | Ficha completa. | No aplica (punto 9). Textos y capturas de la ficha preparados: `docs/manual_usuario.md` y `docs/img/s10-*.png`. | — |
+| 11 | Seguridad de datos y clasificación de contenido. | No aplica (punto 9). Declaración de seguridad de datos preparada en `docs/publicacion.md`, sección 9. | — |
+| 12 | AAB en la pista de prueba interna. | No aplica (punto 9). Sustituto aceptado por la guía: AAB firmado (puntos 5 y 6). | — |
+| 13 | Instalación desde Play verificada. | No aplica (punto 9). Sustituto: APK universal del mismo AAB instalado con bundletool (punto 7). | — |
+| 14 | Manuales, guion del video y póster. | Manuales, guion y estructura del póster en `docs/`. Pendiente: grabar el video y diseñar el póster. | ☐ |
+| 15 | `flutter analyze` y pruebas en verde. | 29/12/2026: «No issues found!» y «02:29 +262: All tests passed!». | ✔ |
 | 16 | Sin secretos en el repositorio. | gitleaks sobre el historial: `no leaks found`. | ☐ |
 
-Los puntos 9 a 13 dependen del acceso a Play Console. Si no se consigue, la
-evidencia de publicación es el AAB firmado y el APK universal instalado
-(puntos 5 a 7), que la guía acepta como «AAB firmado o APK release».
+Los puntos 9 a 13 no aplican porque el grupo no tiene cuenta de
+desarrollador. La evidencia de publicación es el AAB firmado y el APK
+universal instalado (puntos 5 a 7), que la guía acepta como «AAB firmado o
+APK release» (lista de E4, punto 2).

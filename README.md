@@ -253,6 +253,10 @@ El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
 | [`docs/checklist_publicacion.md`](docs/checklist_publicacion.md) | Checklist con la evidencia de cada punto. |
 | `lib/features/settings/presentation/pages/settings_section_page.dart` | «Acerca de» decía «Versión 4.0.0» escrito a mano; ahora usa `AppInfo.version` (hallazgo de la prueba en el teléfono). |
 | `docs/img/s10-*.png` | Capturas de la app de release instalada en el teléfono. |
+| [`docs/manual_usuario.md`](docs/manual_usuario.md) | Manual de usuario: acceso, billetera, clima, panel, ajustes y problemas frecuentes. |
+| [`docs/manual_tecnico.md`](docs/manual_tecnico.md) | Manual técnico: tecnologías, arquitectura, datos, configuración, pruebas, build y limitaciones. |
+| [`docs/guion_video.md`](docs/guion_video.md) | Guion del video de 4 minutos, escena por escena. |
+| [`docs/poster.md`](docs/poster.md) | Estructura y contenido del póster. |
 
 **Compilar el AAB firmado** (con `android/key.properties` creado):
 
@@ -263,6 +267,68 @@ flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
 Sin `key.properties` el comando funciona igual, pero firma con la clave de
 depuración: ese AAB no se sube a Play. La firma se verifica con
 `keytool -printcert -jarfile` (paso 6 de `docs/publicacion.md`).
+
+### Entrega de E4
+
+| Evidencia | Estado |
+|---|---|
+| Producto en dispositivo | APK de release instalado en un TECNO KJ5 (Android 13); flujo completo verificado. |
+| AAB firmado | `app-release.aab` (52,3 MB, `targetSdkVersion` 36), firmado con el keystore propio; no se versiona. |
+| Pista interna de Play | No aplica: el grupo no tiene cuenta de desarrollador. La guía acepta «AAB firmado o APK release». |
+| Repositorio | Rama `sesion-10`, README y commits por sesión. |
+| Manuales | `docs/manual_usuario.md` y `docs/manual_tecnico.md`. |
+| Video | Guion en `docs/guion_video.md`. Enlace (YouTube, no listado): _pendiente_. |
+| Póster | Estructura en `docs/poster.md`. Archivo: _pendiente_. |
+| Checklist de publicación | [`docs/checklist_publicacion.md`](docs/checklist_publicacion.md). |
+
+**Verificar el AAB** (comandos completos en `docs/publicacion.md`):
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -printcert -jarfile build\app\outputs\bundle\release\app-release.aab
+java -jar "$env:USERPROFILE\tools\bundletool.jar" dump manifest --bundle build\app\outputs\bundle\release\app-release.aab --xpath /manifest/uses-sdk/@android:targetSdkVersion
+java -jar "$env:USERPROFILE\tools\bundletool.jar" build-apks --bundle build\app\outputs\bundle\release\app-release.aab --output build\wallet.apks --mode universal --overwrite
+java -jar "$env:USERPROFILE\tools\bundletool.jar" install-apks --apks build\wallet.apks --adb "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+```
+
+**Capturas de la app de release**
+
+| Billetera | Clima y tipo de cambio | Panel | Gráficas |
+|---|---|---|---|
+| ![Billetera](docs/img/s10-1-billetera-version.png) | ![Clima y tipo de cambio](docs/img/s10-2-clima-tipo-cambio.png) | ![Panel](docs/img/s10-4-panel.png) | ![Gráficas](docs/img/s10-5-panel-graficas.png) |
+
+### Aprendizajes y brechas
+
+**Aprendizajes**
+
+- Medir antes de optimizar: DevTools mostró que la tarjeta de saldo se
+  reconstruía con cada letra de la búsqueda, algo que el código parecía
+  evitar.
+- Las reglas de Firestore se prueban como código, con el emulador, antes de
+  publicarlas.
+- La firma se separa del repositorio: el keystore y sus contraseñas viven solo
+  en la PC y en un respaldo; Gradle los lee de `key.properties`.
+- Probar el paquete de release en un teléfono real encontró dos versiones
+  escritas a mano («2.0.0» y «4.0.0») que ninguna prueba cubría; ahora una
+  prueba lo impide.
+
+**Brechas**
+
+- Sin publicación en Google Play ni pista interna, por falta de cuenta de
+  desarrollador.
+- La clave de API de Firebase no está restringida en Google Cloud y no se usa
+  App Check (hallazgos S-4 y S-5).
+- `firebase_core` usa el Kotlin Gradle Plugin, que futuras versiones de
+  Flutter no admitirán.
+- Solo Android, una moneda y una ciudad para el clima.
+
+### Declaración de uso de IA
+
+> _Completar con veracidad antes de entregar (plantilla de la guía, sección
+> 3.3)._ Declaro que utilicé [herramienta] para [describir el uso real: por
+> ejemplo, explicación de errores, revisión, generación de código o de
+> documentación]. [Indicar qué partes son propias: decisiones, pruebas en el
+> dispositivo, capturas, verificación]. Puedo defender cualquier línea del
+> repositorio.
 
 ## Pruebas, rendimiento y seguridad (Sesión 9 · D5)
 
