@@ -70,6 +70,7 @@ crear los secretos, vacía el portapapeles copiando cualquier otro texto.
 |---|---|---|
 | #1 a #3 | «Análisis y pruebas» en verde (2 min 14 s); «App Bundle de release» falló a los 33 s | Faltaba el secreto `GOOGLE_SERVICES_JSON_BASE64`: el flujo se detuvo con el mensaje previsto. |
 | #4 | **Success** (5 min 46 s), los dos trabajos en verde | Secreto creado; AAB compilado en 5 min 37 s. |
+| CI #2 (commit `fe42f94`) | **Success** (8 min 37 s): análisis y pruebas 2 min 28 s, AAB 5 min 56 s, 3 artefactos | Acciones actualizadas a Node.js 24: solo queda la advertencia esperada de la firma. |
 
 Artefactos del intento #4: `app-release-debug-1` (51,4 MB, firmado con la clave
 de depuración del runner, modo sin keystore) y `symbols-1` (3,05 MB), además
@@ -78,6 +79,7 @@ de `cobertura`.
 ![Resumen de la ejecución](img/s10-reto2-actions-resumen.png)
 ![Anotaciones y artefactos](img/s10-reto2-anotaciones-artefactos.png)
 ![Pasos del trabajo App Bundle de release](img/s10-reto2-pasos.png)
+![CI #2 en verde con una sola advertencia](img/s10-reto2-ci2-verde.png)
 
 **Advertencias del intento #4 y qué se hizo:**
 
