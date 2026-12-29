@@ -64,8 +64,25 @@ crear los secretos, vacía el portapapeles copiando cualquier otro texto.
 - No cambia el `versionCode`: usa el de `pubspec.yaml`, igual que la
   compilación local.
 
-## Evidencia
+## Evidencia (29 de diciembre de 2026)
 
-- Captura de **Actions** con la ejecución en verde y los dos trabajos.
-- Captura de la sección **Artifacts** de esa ejecución.
-- Registro del paso «Verificar la firma».
+| Intento | Resultado | Causa |
+|---|---|---|
+| #1 a #3 | «Análisis y pruebas» en verde (2 min 14 s); «App Bundle de release» falló a los 33 s | Faltaba el secreto `GOOGLE_SERVICES_JSON_BASE64`: el flujo se detuvo con el mensaje previsto. |
+| #4 | **Success** (5 min 46 s), los dos trabajos en verde | Secreto creado; AAB compilado en 5 min 37 s. |
+
+Artefactos del intento #4: `app-release-debug-1` (51,4 MB, firmado con la clave
+de depuración del runner, modo sin keystore) y `symbols-1` (3,05 MB), además
+de `cobertura`.
+
+![Resumen de la ejecución](img/s10-reto2-actions-resumen.png)
+![Anotaciones y artefactos](img/s10-reto2-anotaciones-artefactos.png)
+![Pasos del trabajo App Bundle de release](img/s10-reto2-pasos.png)
+
+**Advertencias del intento #4 y qué se hizo:**
+
+| Advertencia | Acción |
+|---|---|
+| *Sin secretos de firma: el AAB se firma con la clave de depuración y no sirve para Play.* | Esperada: es el modo elegido para el curso. |
+| *Node.js 20 is deprecated…* (`actions/checkout@v4`, `actions/setup-java@v4`, `actions/upload-artifact@v4`) | Corregida: el flujo usa `actions/checkout@v6`, `actions/setup-java@v5` y `actions/upload-artifact@v6`, que corren en Node.js 24. |
+| *setup-java v4 is deprecated… migrate to actions/setup-java@v5* | Corregida con el mismo cambio. |

@@ -302,7 +302,8 @@ java -jar "$env:USERPROFILE\tools\bundletool.jar" install-apks --apks build\wall
 analyze` y `flutter test --coverage` en Ubuntu limpio; si pasan, compila el AAB
 ofuscado, verifica la firma y guarda el AAB y los símbolos como artefactos.
 `google-services.json` y, opcionalmente, el keystore llegan por secretos de
-GitHub en base64 y se borran al terminar. Configuración y modos de firma:
+GitHub en base64 y se borran al terminar. Verificado el 29/12/2026: ejecución
+#4 en verde, con el AAB y los símbolos como artefactos. Configuración, modos de firma y evidencia:
 [`docs/ci.md`](docs/ci.md). Pruebas: `test/s10_reto2_ci_test.dart` (3).
 
 ### Aprendizajes y brechas
