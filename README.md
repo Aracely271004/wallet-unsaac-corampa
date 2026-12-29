@@ -86,7 +86,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.13.4 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | 02:29 +262: All tests passed! (244 de las Sesiones 1–8, 14 de la Sesión 9 y 4 de la Sesión 10) |
+| `flutter test` | 02:29 +262: All tests passed! (244 de las Sesiones 1–8, 14 de la Sesión 9 y 4 de la Sesión 10; la rama `s10-reto-2` suma 3: 265) |
 | Prueba de integración | 01:17 +1: All tests passed! (emulador Pixel 7) |
 | Reglas de Firestore (Reto 1) | 12 aprobadas, 0 fallidas (emulador) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
@@ -295,6 +295,15 @@ java -jar "$env:USERPROFILE\tools\bundletool.jar" install-apks --apks build\wall
 | Billetera | Clima y tipo de cambio | Panel | Gráficas |
 |---|---|---|---|
 | ![Billetera](docs/img/s10-1-billetera-version.png) | ![Clima y tipo de cambio](docs/img/s10-2-clima-tipo-cambio.png) | ![Panel](docs/img/s10-4-panel.png) | ![Gráficas](docs/img/s10-5-panel-graficas.png) |
+
+### Reto 2 · Integración continua (rama `s10-reto-2`)
+
+`.github/workflows/ci.yml`: en cada push o pull request corre `flutter
+analyze` y `flutter test --coverage` en Ubuntu limpio; si pasan, compila el AAB
+ofuscado, verifica la firma y guarda el AAB y los símbolos como artefactos.
+`google-services.json` y, opcionalmente, el keystore llegan por secretos de
+GitHub en base64 y se borran al terminar. Configuración y modos de firma:
+[`docs/ci.md`](docs/ci.md). Pruebas: `test/s10_reto2_ci_test.dart` (3).
 
 ### Aprendizajes y brechas
 
