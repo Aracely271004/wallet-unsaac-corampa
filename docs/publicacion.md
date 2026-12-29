@@ -188,7 +188,7 @@ cuenta del docente o del grupo; la publicación pública es opcional.
 | Instalación | APK universal en un TECNO KJ5 (Android 13); flujo completo correcto |
 
 **Hallazgo de la prueba en el teléfono:** «Acerca de» mostraba «Versión 4.0.0»
-([captura](img/s10-acerca-de-antes.png)) y el pie de la billetera había dicho
+([antes](img/s10-acerca-de-antes.png), [después](img/s10-acerca-de-despues.png)) y el pie de la billetera había dicho
 «2.0.0»: eran textos escritos a mano. Ambos usan ahora `AppInfo.version`, y
 `test/s10_version_test.dart` falla si alguna pantalla vuelve a escribir una
 versión a mano.
