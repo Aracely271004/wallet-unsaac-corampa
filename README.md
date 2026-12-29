@@ -86,7 +86,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.13.4 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | +262 pruebas: 244 de las Sesiones 1–8, 14 de la Sesión 9 y 4 de la Sesión 10. Última corrida verificada: 03:03 +261 (antes de la prueba de versiones a mano) |
+| `flutter test` | 02:29 +262: All tests passed! (244 de las Sesiones 1–8, 14 de la Sesión 9 y 4 de la Sesión 10) |
 | Prueba de integración | 01:17 +1: All tests passed! (emulador Pixel 7) |
 | Reglas de Firestore (Reto 1) | 12 aprobadas, 0 fallidas (emulador) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
