@@ -22,6 +22,22 @@ void main() {
     expect(AppInfo.version, version!.group(1));
   });
 
+  test('ninguna pantalla escribe la versión a mano', () {
+    // La versión se toma de AppInfo; antes el pie decía 2.0.0 y «Acerca de»,
+    // 4.0.0 (hallazgo de la prueba en el teléfono, Sesión 10).
+    final semver = RegExp(r"['\s]\d+\.\d+\.\d+['\s·]");
+    final offenders = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((file) => file.path.endsWith('.dart'))
+        .where((file) => !file.path.endsWith('app_info.dart'))
+        .where((file) => !file.path.endsWith('firebase_options.dart'))
+        .where((file) => semver.hasMatch(file.readAsStringSync()))
+        .map((file) => file.path)
+        .toList();
+    expect(offenders, isEmpty);
+  });
+
   test('el keystore y key.properties no se versionan; la plantilla sí', () {
     final ignore = File('.gitignore').readAsStringSync();
     expect(ignore, contains('**/key.properties'));

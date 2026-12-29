@@ -176,7 +176,33 @@ cuenta del docente o del grupo; la publicación pública es opcional.
    `app-release.aab` → agregar testers por correo → copiar el enlace de
    participación → instalar desde Play con una cuenta tester.
 
-## 10. Errores frecuentes
+## 10. Resultado de la publicación (29 de diciembre de 2026)
+
+| Verificación | Resultado |
+|---|---|
+| Keystore | `CN=Aracely Corampa Palacios, OU=EPIIS, O=UNSAAC, L=Cusco, ST=Cusco, C=PE` · RSA 2048 · SHA384withRSA · válido del 27/12/2026 al 14/05/2054 |
+| AAB | `app-release.aab`, 52,3 MB, ofuscado; Gradle `bundleRelease` en 27,7 s con la caché caliente |
+| Firma del AAB | SHA-256 `A1:DD:C1:4F:34:BE:7B:44:11:49:A6:76:72:0A:9E:14:65:29:81:09:90:EF:FB:09:CD:67:89:E8:4E:0D:AC:76`, igual a la del keystore |
+| `targetSdkVersion` | 36 (bundletool 1.18.3) |
+| Reglas | Publicadas en `wallet-unsaac-corampa` |
+| Instalación | APK universal en un TECNO KJ5 (Android 13); flujo completo correcto |
+
+**Hallazgo de la prueba en el teléfono:** «Acerca de» mostraba «Versión 4.0.0»
+([captura](img/s10-acerca-de-antes.png)) y el pie de la billetera había dicho
+«2.0.0»: eran textos escritos a mano. Ambos usan ahora `AppInfo.version`, y
+`test/s10_version_test.dart` falla si alguna pantalla vuelve a escribir una
+versión a mano.
+
+**Advertencias de la compilación que no impiden publicar:**
+
+| Advertencia | Qué significa | Acción |
+|---|---|---|
+| *Your app uses the following plugins that apply Kotlin Gradle Plugin (KGP): firebase_core* | El plugin `firebase_core` todavía no usa el Kotlin integrado de Flutter; futuras versiones de Flutter dejarán de compilarlo. | Riesgo para actualizaciones futuras: actualizar `firebase_core` cuando publique una versión compatible. |
+| *The generated ELF library contains unobfuscated DWARF debugging information* | La librería nativa conserva información de depuración. | Sin acción: el código Dart está ofuscado, los símbolos se guardan aparte y Play la recorta al generar los APK por dispositivo. |
+| *SDK XML versions up to 3 but an SDK XML file of version 4* | Las herramientas de línea de comandos del SDK son más antiguas que Android Studio. | Opcional: actualizar *Android SDK Command-line Tools* en el SDK Manager. |
+| Primera compilación: *keystore password was incorrect* | `key.properties` todavía no tenía guardada la contraseña final. | Se comprobó la contraseña del archivo contra el keystore con `keytool -list -storepass` y se volvió a compilar. |
+
+## 11. Errores frecuentes
 
 | Error | Causa | Solución |
 |---|---|---|

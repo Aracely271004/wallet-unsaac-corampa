@@ -86,10 +86,12 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.13.4 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | 03:35 +258: All tests passed! (244 de las Sesiones 1–8 y 14 de la Sesión 9) |
+| `flutter test` | +262 pruebas: 244 de las Sesiones 1–8, 14 de la Sesión 9 y 4 de la Sesión 10. Última corrida verificada: 03:03 +261 (antes de la prueba de versiones a mano) |
 | Prueba de integración | 01:17 +1: All tests passed! (emulador Pixel 7) |
 | Reglas de Firestore (Reto 1) | 12 aprobadas, 0 fallidas (emulador) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
+| AAB de release (Sesión 10) | `app-release.aab` de 52,3 MB, firmado con el keystore propio (SHA-256 `A1:DD:C1:4F:…:0D:AC:76`), `targetSdkVersion` 36 |
+| Instalación del APK universal | TECNO KJ5 (Android 13): flujo completo verificado el 29/12/2026 |
 
 Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
 `flutter analyze` sin observaciones y **78** pruebas aprobadas (la guía espera
@@ -246,9 +248,11 @@ El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
 | `android/key.properties.example` | Plantilla de credenciales de firma, sin contraseñas reales. |
 | `android/app/build.gradle.kts` | Firma de release si existe `android/key.properties`; si no, firma de depuración y una advertencia de Gradle. |
 | `.gitignore` | Agrega `/android/keystore/` (ya cubría `key.properties`, `*.jks` y `*.keystore`). |
-| `test/s10_version_test.dart` | 3 pruebas: formato de la versión, versión visible igual a `pubspec.yaml`, archivos de firma ignorados y plantilla presente. |
+| `test/s10_version_test.dart` | 4 pruebas: formato de la versión, versión visible igual a `pubspec.yaml`, ninguna pantalla con la versión escrita a mano, archivos de firma ignorados y plantilla presente. |
 | [`docs/publicacion.md`](docs/publicacion.md) | Paso a paso en PowerShell: keystore, `key.properties`, AAB, verificación de firma, bundletool, reglas, Play Console y errores frecuentes. |
 | [`docs/checklist_publicacion.md`](docs/checklist_publicacion.md) | Checklist con la evidencia de cada punto. |
+| `lib/features/settings/presentation/pages/settings_section_page.dart` | «Acerca de» decía «Versión 4.0.0» escrito a mano; ahora usa `AppInfo.version` (hallazgo de la prueba en el teléfono). |
+| `docs/img/s10-*.png` | Capturas de la app de release instalada en el teléfono. |
 
 **Compilar el AAB firmado** (con `android/key.properties` creado):
 

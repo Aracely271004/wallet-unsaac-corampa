@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wallet_unsaac/core/config/app_info.dart';
 import 'package:wallet_unsaac/core/theme/seed_colors.dart';
 import 'package:wallet_unsaac/core/theme/theme_cubit.dart';
 import 'package:wallet_unsaac/core/theme/theme_state.dart';
@@ -126,7 +127,9 @@ class _AboutSettings extends StatelessWidget {
           ListTile(
             leading: Icon(Icons.account_balance_wallet_outlined),
             title: Text('Wallet UNSAAC'),
-            subtitle: Text('Versión 4.0.0 · Desarrollo de Software II'),
+            subtitle: Text(
+              'Versión ${AppInfo.version} · Desarrollo de Software II',
+            ),
           ),
           Divider(height: 1),
           ListTile(
