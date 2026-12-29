@@ -18,7 +18,7 @@ teléfono no muestran correos personales ni contraseñas.
 | 11 | Seguridad de datos y clasificación de contenido. | No aplica (punto 9). Declaración de seguridad de datos preparada en `docs/publicacion.md`, sección 9. | — |
 | 12 | AAB en la pista de prueba interna. | No aplica (punto 9). Sustituto aceptado por la guía: AAB firmado (puntos 5 y 6). | — |
 | 13 | Instalación desde Play verificada. | No aplica (punto 9). Sustituto: APK universal del mismo AAB instalado con bundletool (punto 7). | — |
-| 14 | Manuales, guion del video y póster. | Manuales, guion y estructura del póster en `docs/`. Pendiente: grabar el video y diseñar el póster. | ☐ |
+| 14 | Manuales, guion del video y póster. | Manuales, guion y estructura del póster en `docs/`. Póster A3 diseñado; pendiente: grabar el video, agregar su QR al póster y exportarlo. | ☐ |
 | 15 | `flutter analyze` y pruebas en verde. | 29/12/2026: «No issues found!» y «02:29 +262: All tests passed!». | ✔ |
 | 16 | Sin secretos en el repositorio. | gitleaks sobre el historial: `no leaks found`. | ☐ |
 
