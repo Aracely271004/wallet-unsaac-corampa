@@ -63,6 +63,13 @@ un secreto**:
 `google-services.json` además está en `.gitignore` y nunca se versionó: solo
 aparece en el escaneo del árbol porque existe en la copia local.
 
+**Acotada a las reglas de claves de API** (revisión por pares, hallazgo 2). La
+primera versión exceptuaba esos dos archivos para todas las reglas: un token
+ficticio de GitHub escrito en `firebase_options.dart` no se detectaba. Ahora la
+excepción es un `[[allowlists]]` con `targetRules = ["gcp-api-key",
+"generic-api-key"]` (gitleaks 8.25 o superior): cualquier otro tipo de secreto
+en esos archivos sí se reporta.
+
 ### 2. Compilados generados (`build/`, `.dart_tool/`)
 
 El escaneo del árbol encontró la misma clave dentro de archivos `.dill` de

@@ -21,7 +21,7 @@ preparar esta guía era `4c5f22f` o uno posterior.
 
 | Para | Necesitas |
 |---|---|
-| Verificaciones obligatorias (sección 3) | Flutter 3.44.9 o superior (Dart 3.12.2 o superior). No hace falta Firebase, emulador ni teléfono. |
+| Verificaciones obligatorias (sección 3) | Flutter 3.44.9 (versión verificada; con versiones posteriores pueden aparecer avisos *info* de APIs obsoletas). No hace falta Firebase, emulador ni teléfono. |
 | Reglas de Firestore (opcional) | Node 20 o superior, Firebase CLI y Java 21. |
 | Escaneo de secretos (opcional) | gitleaks 8.19 o superior. |
 

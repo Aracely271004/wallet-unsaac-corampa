@@ -5,10 +5,13 @@
 
     <!-- Sesión 9 (hallazgo S-2): sin copia de seguridad automática. Así la
          sesión de Firebase y las preferencias no viajan a otro dispositivo
-         restaurado desde una copia. -->
+         restaurado desde una copia. En Android 12 o superior eso no cubre la
+         transferencia directa entre teléfonos: dataExtractionRules la excluye
+         (revisión por pares, hallazgo 3). -->
     <application
         android:label="Wallet UNSAAC"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

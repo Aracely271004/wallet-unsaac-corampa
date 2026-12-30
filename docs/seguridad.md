@@ -8,7 +8,7 @@ con el OWASP MASVS (OWASP Foundation, 2026).
 
 | N.º | Verificación | Estado | Evidencia |
 |---|---|---|---|
-| 1 | Reglas publicadas, no en modo de prueba. | ✔ | `firestore.rules` no tiene `allow read, write: if true` ni fecha de expiración; se publican con `firebase deploy --only firestore:rules`. |
+| 1 | Reglas publicadas, no en modo de prueba. | ✔ | `firestore.rules` no tiene `allow read, write: if true` ni fecha de expiración. Publicadas en `wallet-unsaac-corampa`: `firebase deploy --only firestore:rules` el 29/12/2026 respondió «latest version of firestore.rules already up to date» y «Deploy complete!», es decir, la versión con S-1 ya era la publicada (revisión por pares, hallazgo 1). |
 | 2 | Lectura y escritura exigen sesión. | ✔ | `owns(uid)` incluye `request.auth != null`. |
 | 3 | Aislamiento por `uid`. | ✔ | `request.auth.uid == uid` en toda la ruta `users/{uid}/…`. Prueba con dos usuarios (S5) y prueba automática (Reto 1). |
 | 4 | Validación de campos y tipos. | ✔ | `validTransaction`: campos permitidos (`hasOnly`), obligatorios (`hasAll`), tipos, longitudes, monto entre 0 y 1 000 000, `type in ['income','expense']`. |
@@ -20,7 +20,7 @@ con el OWASP MASVS (OWASP Foundation, 2026).
 | 10 | `.gitignore` cubre credenciales. | ✔ | `google-services.json`, `GoogleService-Info.plist`, `key.properties`, `*.jks`, `*.keystore`, `serviceAccountKey.json`, símbolos de depuración. |
 | 11 | Historial sin secretos. | ✔ | Reto 3 (`docs/escaneo_secretos.md`). |
 | 12 | Comunicación cifrada. | ✔ | Firebase y las APIs REST usan HTTPS; no hay `usesCleartextTraffic`. |
-| 13 | Copia de seguridad del sistema. | ✔ (corregido) | Hallazgo S-2. |
+| 13 | Copia de seguridad del sistema. | ✔ (corregido) | Hallazgo S-2: `allowBackup="false"` y, para Android 12 o superior, `dataExtractionRules` que excluye la copia en la nube y la transferencia entre teléfonos. |
 | 14 | Ofuscación documentada. | ✔ | Sección «Ofuscación». |
 | 15 | Firma de release propia. | ✔ (S10) | Hallazgo S-3: `build.gradle.kts` firma con el keystore de `android/key.properties`; ver `docs/publicacion.md`. |
 | 16 | App Check. | ☐ | Hallazgo S-5, fuera del alcance del curso. |
@@ -34,7 +34,7 @@ inestables, luego rendimiento.
 | ID | Prioridad | Hallazgo | Corrección | Estado |
 |---|---|---|---|---|
 | S-1 | Alta | `users/{uid}` permitía `create, update` a la dueña **sin validar campos ni tamaño**. La app nunca escribe ese documento (solo su subcolección), así que la regla solo servía para guardar datos arbitrarios. | `allow create, update: if false;` en `users/{uid}`. La subcolección `transactions` no cambia. Cubierto por la prueba «no se escribe el documento del usuario» (Reto 1). Requiere `firebase deploy --only firestore:rules`. | ✔ |
-| S-2 | Media | `android:allowBackup` no estaba declarado (Android lo activa por defecto): la copia automática podía llevar la sesión de Firebase y las preferencias a otro dispositivo. | `android:allowBackup="false"` en `AndroidManifest.xml`. | ✔ |
+| S-2 | Media | `android:allowBackup` no estaba declarado (Android lo activa por defecto): la copia automática podía llevar la sesión de Firebase y las preferencias a otro dispositivo. | `android:allowBackup="false"` en `AndroidManifest.xml`. En Android 12 o superior eso no impide la transferencia directa entre teléfonos (revisión por pares, hallazgo 3), así que además `android:dataExtractionRules="@xml/data_extraction_rules"` excluye todos los datos de la app en `cloud-backup` y `device-transfer`. Prueba: `test/s09_revision_pares_test.dart`. | ✔ |
 | S-3 | Media | El `release` se firma con la clave de depuración (plantilla de Flutter). | Crear un keystore propio, `key.properties` fuera del repositorio (ya en `.gitignore`) y `signingConfig` de release. | ✔ Sesión 10 |
 | S-4 | Baja | La clave de API de Firebase está en `firebase_options.dart`. No es un secreto, pero sin restricciones podría usarse con otras APIs del proyecto. | Restringirla en Google Cloud Console a la app Android (paquete y SHA-1) y a las APIs de Firebase. | Recomendado |
 | S-5 | Baja | Sin App Check: un cliente modificado con la clave del proyecto puede llamar a Firestore (las reglas siguen aplicando). | Evaluar Firebase App Check con Play Integrity al publicar. | Pendiente |
