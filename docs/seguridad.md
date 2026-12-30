@@ -8,7 +8,7 @@ con el OWASP MASVS (OWASP Foundation, 2026).
 
 | N.º | Verificación | Estado | Evidencia |
 |---|---|---|---|
-| 1 | Reglas publicadas, no en modo de prueba. | ✔ | `firestore.rules` no tiene `allow read, write: if true` ni fecha de expiración. Publicadas en `wallet-unsaac-corampa`: `firebase deploy --only firestore:rules` el 29/12/2026 respondió «latest version of firestore.rules already up to date» y «Deploy complete!», es decir, la versión con S-1 ya era la publicada (revisión por pares, hallazgo 1). |
+| 1 | Reglas publicadas, no en modo de prueba. | ✔ | `firestore.rules` no tiene `allow read, write: if true` ni fecha de expiración. Publicadas en `wallet-unsaac-corampa`: `firebase deploy --only firestore:rules` el 29/12/2026 respondió «latest version of firestore.rules already up to date» y «Deploy complete!», es decir, la versión con S-1 ya era la publicada; la consola de Firebase la muestra publicada el 27/12/2026 a las 4:59 p. m. ([captura](img/s09-reglas-publicadas.png); revisión por pares, hallazgo 1). |
 | 2 | Lectura y escritura exigen sesión. | ✔ | `owns(uid)` incluye `request.auth != null`. |
 | 3 | Aislamiento por `uid`. | ✔ | `request.auth.uid == uid` en toda la ruta `users/{uid}/…`. Prueba con dos usuarios (S5) y prueba automática (Reto 1). |
 | 4 | Validación de campos y tipos. | ✔ | `validTransaction`: campos permitidos (`hasOnly`), obligatorios (`hasAll`), tipos, longitudes, monto entre 0 y 1 000 000, `type in ['income','expense']`. |
