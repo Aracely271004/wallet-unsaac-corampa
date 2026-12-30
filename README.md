@@ -281,7 +281,7 @@ depuración: ese AAB no se sube a Play. La firma se verifica con
 | Repositorio | Rama `sesion-10`, README y commits por sesión. |
 | Manuales | `docs/manual_usuario.md` y `docs/manual_tecnico.md`. |
 | Video | [youtu.be/BsP6tNEiwPc](https://youtu.be/BsP6tNEiwPc) (YouTube, no listado), grabado con la app de release en el teléfono; guion en `docs/guion_video.md`. |
-| Póster | Diseño A3 con los QR del repositorio y del video (estructura en `docs/poster.md`); falta exportarlo como `docs/poster.pdf`. |
+| Póster | [`docs/poster.pdf`](docs/poster.pdf): A3 con los QR del repositorio y del video (estructura en `docs/poster.md`). |
 | Checklist de publicación | [`docs/checklist_publicacion.md`](docs/checklist_publicacion.md). |
 
 **Verificar el AAB** (comandos completos en `docs/publicacion.md`):
