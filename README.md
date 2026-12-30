@@ -280,8 +280,8 @@ depuración: ese AAB no se sube a Play. La firma se verifica con
 | Pista interna de Play | No aplica: el grupo no tiene cuenta de desarrollador. La guía acepta «AAB firmado o APK release». |
 | Repositorio | Rama `sesion-10`, README y commits por sesión. |
 | Manuales | `docs/manual_usuario.md` y `docs/manual_tecnico.md`. |
-| Video | Guion en `docs/guion_video.md`. Enlace (YouTube, no listado): _pendiente_. |
-| Póster | Diseño A3 terminado (estructura en `docs/poster.md`); falta el QR del video y exportarlo como `docs/poster.pdf`. |
+| Video | [youtu.be/BsP6tNEiwPc](https://youtu.be/BsP6tNEiwPc) (YouTube, no listado), grabado con la app de release en el teléfono; guion en `docs/guion_video.md`. |
+| Póster | Diseño A3 con los QR del repositorio y del video (estructura en `docs/poster.md`); falta exportarlo como `docs/poster.pdf`. |
 | Checklist de publicación | [`docs/checklist_publicacion.md`](docs/checklist_publicacion.md). |
 
 **Verificar el AAB** (comandos completos en `docs/publicacion.md`):
@@ -326,12 +326,22 @@ java -jar "$env:USERPROFILE\tools\bundletool.jar" install-apks --apks build\wall
 
 ### Declaración de uso de IA
 
-> _Completar con veracidad antes de entregar (plantilla de la guía, sección
-> 3.3)._ Declaro que utilicé [herramienta] para [describir el uso real: por
-> ejemplo, explicación de errores, revisión, generación de código o de
-> documentación]. [Indicar qué partes son propias: decisiones, pruebas en el
-> dispositivo, capturas, verificación]. Puedo defender cualquier línea del
-> repositorio.
+Declaro que utilicé Claude (Anthropic), un asistente de inteligencia
+artificial, durante todo el proyecto: generó la mayor parte del código de la
+app y de las pruebas, los retos, la configuración de firma y de integración
+continua, los documentos de `docs/` (manuales, guion del video, informes de
+rendimiento, cobertura y seguridad) y el diseño del póster, y me guio paso a
+paso en la terminal y en DevTools.
+
+Fueron mías estas partes: ejecutar y verificar cada entrega (`flutter
+analyze`, `flutter test`, la prueba de integración, las pruebas de reglas con
+el emulador, el benchmark y gitleaks); generar y resguardar el keystore, cuya
+contraseña solo conozco yo; compilar y firmar el AAB e instalar la app en mi
+teléfono; medir con DevTools y tomar las capturas; probar la app y reportar
+los errores que encontré (por ejemplo, las versiones escritas a mano en
+«Acerca de»); coordinar la revisión por pares; publicar las reglas; y grabar y
+narrar el video. Revisé el código para poder explicar y defender cualquier
+línea del repositorio.
 
 ## Pruebas, rendimiento y seguridad (Sesión 9 · D5)
 
