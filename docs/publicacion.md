@@ -186,6 +186,7 @@ cuenta del docente o del grupo; la publicación pública es opcional.
 | `targetSdkVersion` | 36 (bundletool 1.18.3) |
 | Reglas | Publicadas en `wallet-unsaac-corampa` |
 | Instalación | APK universal en un TECNO KJ5 (Android 13); flujo completo correcto |
+| Recompilación tras la revisión por pares | AAB de `e23c675` con `android:dataExtractionRules="@xml/data_extraction_rules"` (verificado con `bundletool dump manifest`), misma firma; reinstalado en el teléfono |
 
 **Hallazgo de la prueba en el teléfono:** «Acerca de» mostraba «Versión 4.0.0»
 ([antes](img/s10-acerca-de-antes.png), [después](img/s10-acerca-de-despues.png)) y el pie de la billetera había dicho
