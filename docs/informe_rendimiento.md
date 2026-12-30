@@ -43,10 +43,10 @@ a 3 son en modo profile, y en debug solo se cuentan reconstrucciones.
 | Medición | Valor | Fuente |
 |---|---|---|
 | Ventana con raster alto al abrir el panel | ~26 cuadros (1984–2010, menos de medio segundo), raster cerca de 16 ms | Figura 1 |
-| Cuadros lentos (> 16 ms) al abrir el panel | 6, todos por raster | Figura 1 |
+| Cuadros lentos (> 16 ms) al abrir el panel | 7, todos por raster | Figura 1 |
 | Hilo UI al abrir el panel | menos de 2 ms por cuadro | Figura 1 |
 | Cuadro más lento (1998) | Layout 0,4 ms · Paint 0,5 ms · **Raster 17,9 ms** | Figura 3 |
-| Cuadros lentos al cambiar el filtro | 0 (UI 1–5 ms, raster 7–10 ms) | Figura 2 |
+| Cuadros lentos al cambiar el filtro | 0 (UI de 1 a unos 10 ms, raster 7–10 ms) | Figura 2 |
 | Promedio de la sesión | 60 FPS | Figuras 1 y 2 |
 
 **Reconstrucciones al escribir y borrar «alm» (modo debug)**
@@ -80,7 +80,7 @@ tool/benchmark_dashboard.dart`, mediana / p95 de 50 corridas, en ms)**
 |---|---|---|---|
 | R-1 | Con 10 000 movimientos el cálculo del panel tardaba ~90 ms, más de 5 cuadros. Causa: por cada movimiento se creaba un `DateTime` local (en Windows consulta la zona horaria) y una clave de texto para agrupar por día y mes. | Benchmark, columna «Antes». | **Corregido** (`d7fe783`): claves enteras `año·10000 + mes·100 + día` y `año·100 + mes`. Mediana de 89,9 a 5,0 ms (18 veces menos). |
 | R-2 | ¿Hace falta `compute`? Con el cálculo corregido, 10 000 movimientos tardan 5 ms en el mismo hilo y 7,9 ms con `Isolate.run`: crear el isolate y copiar los datos cuesta más que el cálculo. | Benchmark, columna «Después». | **No se usa `compute`.** Se reconsideraría si el volumen real superara las decenas de miles de movimientos. |
-| R-3 | Al abrir el panel hay menos de medio segundo de cuadros con raster cerca del límite y 6 que lo pasan por 1–2 ms. El hilo UI casi no trabaja, así que el costo es la GPU dibujando las gráficas en su animación de entrada, no el código Dart. Después no se repite: cambiar el filtro no tiene jank. | Figuras 1, 2 y 3. | **Documentado.** Es un pico breve, en un teléfono de gama media, que no se repite al usar el panel. Si hiciera falta: acortar o quitar la animación inicial de las gráficas. |
+| R-3 | Al abrir el panel hay menos de medio segundo de cuadros con raster cerca del límite y 7 que lo pasan por 1–2 ms. El hilo UI casi no trabaja, así que el costo es la GPU dibujando las gráficas en su animación de entrada, no el código Dart. Después no se repite: cambiar el filtro no tiene jank. | Figuras 1, 2 y 3. | **Documentado.** Es un pico breve, en un teléfono de gama media, que no se repite al usar el panel. Si hiciera falta: acortar o quitar la animación inicial de las gráficas. |
 | R-4 | La tarjeta de saldo se reconstruía con cada letra de la búsqueda (7 de 7), aunque el saldo no cambia. El `BlocSelector` de la Sesión 6 vivía dentro de `_MovementsView`, que el `BlocConsumer` de la página reconstruye con cada estado; al reconstruirse el padre, creaba un `BalanceCard` nuevo. | Figura 4b. | **Corregido** (`9735a64`): `const _BalanceSection()` escucha sola el resumen (`buildWhen` con `identical`) y la privacidad (`BlocSelector` sobre `hidden`). De 7 a 1 (figura 6). Prueba de regresión: `test/s09_balance_rebuild_test.dart`. |
 | R-5 | El panel no se reconstruye al buscar en la billetera: el `buildWhen` que compara el resumen con `identical` funciona. | Figura 5. | Confirmado; sin cambios. |
 
@@ -88,7 +88,7 @@ tool/benchmark_dashboard.dart`, mediana / p95 de 50 corridas, en ms)**
 
 | Cambio | Cuándo | Justificación | Efecto medido |
 |---|---|---|---|
-| El panel memoriza el último `DashboardData` y solo recalcula si cambia el resumen o el filtro. | S8, paso 12 | Evitar recalcular en cada `build`. | Cambiar el filtro: 0 cuadros lentos, UI 1–5 ms (figura 2). |
+| El panel memoriza el último `DashboardData` y solo recalcula si cambia el resumen o el filtro. | S8, paso 12 | Evitar recalcular en cada `build`. | Cambiar el filtro: 0 cuadros lentos, UI de 1 a unos 10 ms (figura 2). |
 | `buildWhen` en el `BlocBuilder` del panel: ignora estados con el mismo resumen (búsqueda, «Guardando…»). | S8, paso 12 | Evitar reconstrucciones ajenas al panel. | 0 reconstrucciones del panel por la búsqueda (figura 5). |
 | `RepaintBoundary` alrededor de cada gráfica. | S8, paso 12 | Aislar el repintado de las gráficas del resto de la lista. | El raster alto solo aparece al entrar (figura 1), no al filtrar (figura 2). |
 | `ListView.builder` con `ValueKey` en la lista de movimientos. | S6 | Construir solo las filas visibles y conservar el estado correcto. | Solo las filas visibles se reconstruyen (28 = 7 pasadas × filas visibles, figura 4a). |

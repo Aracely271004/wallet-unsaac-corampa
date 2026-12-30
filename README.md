@@ -79,7 +79,7 @@ Firestore se incorpora en la Sesión 5.
 |---|---|
 | `flutter --version` | Flutter 3.44.9 · Dart 3.13.4 (canal estable) |
 | `flutter analyze` | No issues found! |
-| `flutter test` | 03:35 +258: All tests passed! (244 de las Sesiones 1–8 y 14 de la Sesión 9) |
+| `flutter test` | +260 (244 de las Sesiones 1–8 y 16 de la Sesión 9). Última corrida verificada: 03:35 +258, antes de las correcciones de la revisión por pares |
 | Prueba de integración | 01:17 +1: All tests passed! (emulador Pixel 7) |
 | Reglas de Firestore (Reto 1) | 12 aprobadas, 0 fallidas (emulador) |
 | Plataforma | Android (`applicationId` `pe.edu.unsaac.wallet_unsaac`) |
@@ -96,7 +96,10 @@ Punto de partida (paso 1 del taller de la Sesión 3): la Sesión 2 terminó con
 
 ## Requisitos
 
-- Flutter 3.44.9 o superior (canal estable) y Dart 3.12.2 o superior.
+- Flutter 3.44.9 (canal estable, versión verificada) y Dart 3.12.2 o superior.
+  Con Flutter 3.50 el proyecto compila y pasa las pruebas, pero `flutter
+  analyze` muestra avisos *info* de APIs de Material marcadas como obsoletas y
+  `flutter pub get` regenera algunos archivos (revisión por pares).
 - Android Studio con SDK de Android y un emulador con Google Play, o un
   dispositivo físico con depuración USB.
 - Git.
@@ -236,7 +239,7 @@ El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
 
 | Nivel | Cantidad | Qué cubre | Dependencias |
 |---|---|---|---|
-| Unitarias (dominio, blocs, repositorios) | La mayoría de las 258 | Cálculos, mapeadores, mensajes, blocs con `bloc_test`, repositorios HTTP con `MockClient`. | Simuladas: repositorios falsos o `mocktail`. |
+| Unitarias (dominio, blocs, repositorios) | La mayoría de las 260 | Cálculos, mapeadores, mensajes, blocs con `bloc_test`, repositorios HTTP con `MockClient`. | Simuladas: repositorios falsos o `mocktail`. |
 | Widget | Una o varias por pantalla | Estados de carga, vacío, error y datos; formularios; filtros; navegación. | Repositorios en memoria. |
 | Integración | 1 | Acceso → billetera → panel, en el emulador. | App real en modo local. |
 | Reglas (Reto 1) | 12 (Node) | `firestore.rules` contra el emulador de Firestore. | Emulador, nunca producción. |
@@ -251,6 +254,7 @@ El diagrama editable está en [`docs/arquitectura.md`](docs/arquitectura.md).
 | `test/weather_failure_messages_test.dart` | 2 | Todo motivo de error tiene mensaje; el de red conserva el suyo. |
 | `test/s09_reto2_benchmark_data_test.dart` | 2 | Reto 2: datos deterministas y cálculo correcto con 10 000 movimientos. |
 | `test/s09_balance_rebuild_test.dart` | 2 | Hallazgo R-4: buscar no reconstruye la tarjeta de saldo; ocultar el saldo sí. |
+| `test/s09_revision_pares_test.dart` | 2 | Revisión por pares: `dataExtractionRules` excluye la copia y la transferencia entre teléfonos; la excepción de gitleaks para `firebase_options.dart` solo aplica a claves de API. |
 | `integration_test/app_test.dart` | 1 | Flujo crítico en el emulador. |
 | `firestore-tests/rules.test.mjs` | 12 | Reto 1. |
 
@@ -327,8 +331,8 @@ supported devices connected»: no se reemplaza por una prueba de widget.
 
 | ID | Hallazgo | Corrección |
 |---|---|---|
-| S-1 | `users/{uid}` aceptaba escrituras de la dueña sin validar campos ni tamaño, aunque la app nunca escribe ese documento. | `allow create, update: if false;`. Cubierto por el Reto 1. **Hay que publicar las reglas** (`firebase deploy --only firestore:rules`). |
-| S-2 | `allowBackup` activo por defecto. | `android:allowBackup="false"`. |
+| S-1 | `users/{uid}` aceptaba escrituras de la dueña sin validar campos ni tamaño, aunque la app nunca escribe ese documento. | `allow create, update: if false;`. Cubierto por el Reto 1. Publicado: `firebase deploy --only firestore:rules` el 29/12/2026 confirmó que esa versión ya estaba en la base real. |
+| S-2 | `allowBackup` activo por defecto. | `android:allowBackup="false"` y `dataExtractionRules` para la transferencia entre teléfonos de Android 12 o superior (revisión por pares). |
 
 Pendientes con plan: firma de release propia (S10), restringir la clave de
 API en Google Cloud Console y evaluar App Check (ver `docs/seguridad.md`).
@@ -366,14 +370,14 @@ la ingeniería inversa del cliente, pero no reemplaza las reglas del servidor.
 
 | N.º | Verificación | Cumple |
 |---|---|---|
-| 1 | Suite de pruebas unitarias y de widget (258). | ✔ |
+| 1 | Suite de pruebas unitarias y de widget (260). | ✔ |
 | 2 | Una prueba de integración. | ✔ |
 | 3 | Cobertura generada y explicada (85,9 %). | ✔ |
 | 4 | Informe de rendimiento con capturas. | ✔ |
 | 5 | Checklist de seguridad. | ✔ |
 | 6 | Secretos y reglas revisados. | ✔ |
 | 7 | Ofuscación documentada. | ✔ |
-| 8 | Revisión por pares. | ☐ |
+| 8 | Revisión por pares (Timoteo Quispe Merma; tres hallazgos corregidos, ver `docs/revision_pares.md`). | ✔ |
 | 9 | Hallazgos priorizados. | ✔ |
 | 10 | `flutter analyze` y pruebas en verde. | ✔ |
 

@@ -1,7 +1,8 @@
 # Reto 3 (Sesión 9): configuración de gitleaks para Wallet UNSAAC.
 #
 # Usa todas las reglas por defecto de gitleaks y solo exceptúa lo que se
-# revisó y justificó en la descripción. Uso (gitleaks 8.19 o superior):
+# revisó y justificó en la descripción. Requiere gitleaks 8.25 o superior
+# ([[allowlists]] con targetRules). Uso:
 #   gitleaks git --config .gitleaks.toml --redact -v     # todo el historial
 #   gitleaks dir . --config .gitleaks.toml --redact -v   # árbol actual
 title = "Wallet UNSAAC"
@@ -9,24 +10,31 @@ title = "Wallet UNSAAC"
 [extend]
 useDefault = true
 
-[allowlist]
-description = """
-Excepciones revisadas una por una (Sesión 9, Reto 3):
-1. lib/firebase_options.dart y android/app/google-services.json: la clave de
-   API de Firebase para Android (gcp-api-key). No es un secreto: identifica el
-   proyecto y va dentro de cualquier APK; los datos los protegen las reglas y
-   la autenticación, y la clave se restringe en Google Cloud Console.
-   google-services.json además está en .gitignore y nunca se versionó.
-2. build/ y .dart_tool/: compilados generados por Flutter que copian
-   firebase_options.dart. Están en .gitignore.
-3. "clave-de-prueba-123": clave ficticia de las pruebas del Reto 3 de la
-   Sesión 7 (test/s07_reto3_servicio_autenticado_test.dart).
-Cualquier otra coincidencia sí se reporta.
-"""
+# Excepción 1, acotada a las reglas de claves de API (revisión por pares,
+# hallazgo 2): en lib/firebase_options.dart y android/app/google-services.json
+# solo se ignora la clave de API de Firebase. No es un secreto: identifica el
+# proyecto y va dentro de cualquier APK; los datos los protegen las reglas y la
+# autenticación, y la clave se restringe en Google Cloud Console.
+# google-services.json además está en .gitignore y nunca se versionó.
+# Cualquier otro tipo de secreto en esos archivos (un token de GitHub, una
+# clave privada) sí se reporta.
+[[allowlists]]
+description = "Clave de API de Firebase en los archivos de configuración"
+targetRules = ["gcp-api-key", "generic-api-key"]
 # [\\/] acepta / y \ para que funcione igual en Windows.
 paths = [
   '''lib[\\/]firebase_options\.dart$''',
   '''android[\\/]app[\\/]google-services\.json$''',
+]
+
+# Excepciones 2 y 3, para todas las reglas:
+# 2. build/, .dart_tool/ y firestore-tests/node_modules/: compilados y
+#    dependencias generados, que están en .gitignore.
+# 3. "clave-de-prueba-123": clave ficticia de las pruebas del Reto 3 de la
+#    Sesión 7 (test/s07_reto3_servicio_autenticado_test.dart).
+[[allowlists]]
+description = "Archivos generados y la clave ficticia de las pruebas"
+paths = [
   '''(^|[\\/])build[\\/]''',
   '''(^|[\\/])\.dart_tool[\\/]''',
   '''firestore-tests[\\/]node_modules[\\/]''',
